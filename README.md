@@ -54,9 +54,16 @@ nix run github:dinhanhtu/pulse        # the window
 nix run github:dinhanhtu/pulse#pulse-explain   # the build with `pulse explain`
 ```
 
-Without the `cachix` tool, add `https://dinhanhtu.cachix.org` to `substituters` and the cache's public key
-(shown on its Cachix page) to `trusted-public-keys`. The packages are built with the test phase off; the
-workflow runs fmt, clippy and the test suite from the dev shell instead.
+Without the `cachix` tool, add these two lines to `/etc/nix/nix.conf` (or `~/.config/nix/nix.conf` if you are a
+trusted user):
+
+```
+extra-substituters = https://dinhanhtu.cachix.org
+extra-trusted-public-keys = dinhanhtu.cachix.org-1:ghch7yv8zHfnwpn7/MkynPSm4wSI8RHjKH33PQCWZHI=
+```
+
+The packages are built with the test phase off; the workflow runs fmt, clippy and the test suite from the dev
+shell instead.
 
 Maintainers: `.github/workflows/nix.yml` builds `.#pulse` and `.#pulse-explain` on pushes to `main` and on
 manual runs, and pushes them only when the repository secret `CACHIX_AUTH_TOKEN` is set (GitHub > Settings >
