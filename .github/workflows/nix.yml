@@ -2,7 +2,8 @@ name: nix
 
 # Builds the nix packages in the cloud and pushes them to the public Cachix cache `dinhanhtu`, so no
 # machine has to compile them. The push needs the repository secret CACHIX_AUTH_TOKEN. Pull requests,
-# including those from forks, build without the secret and push nothing.
+# including those from forks, build without the secret and push nothing. The push is an explicit step, so a
+# refused upload (revoked or read-only token) fails the build job; the action's own post-step push only logs it.
 
 on:
   push:
@@ -62,8 +63,25 @@ jobs:
       - uses: cachix/cachix-action@982fc1dcbd6f7b2fc2fffb14df5755bd482f4a1d # v18.0.0
         with:
           name: dinhanhtu
-          authToken: ${{ secrets.CACHIX_AUTH_TOKEN }}
-          # No push from pull requests (fork PRs get no secrets) or when the secret is not set.
-          skipPush: ${{ github.event_name == 'pull_request' || secrets.CACHIX_AUTH_TOKEN == '' }}
+          # Only installs cachix and adds the public substituter; the push is the explicit step below.
+          skipPush: true
       - name: build
-        run: nix build --print-build-logs --no-link .#${{ matrix.attr }}
+        id: build
+        run: |
+          out="$(nix build --print-build-logs --no-link --print-out-paths .#${{ matrix.attr }})"
+          echo "out=$out" >> "$GITHUB_OUTPUT"
+      - name: push to Cachix
+        # Pull requests (fork PRs get no secrets) never push. On other events a missing secret skips the push
+        # with a warning; a present one that Cachix refuses makes `cachix push` exit non-zero and fail the job.
+        if: github.event_name != 'pull_request'
+        shell: bash
+        env:
+          CACHIX_AUTH_TOKEN: ${{ secrets.CACHIX_AUTH_TOKEN }}
+          OUT: ${{ steps.build.outputs.out }}
+        run: |
+          if [ -z "$CACHIX_AUTH_TOKEN" ]; then
+            echo "::warning::CACHIX_AUTH_TOKEN is not set; skipping the Cachix push"
+            exit 0
+          fi
+          # Build and runtime closure, as the daemon pushed it before; paths cache.nixos.org has are skipped.
+          nix-store -qR --include-outputs "$(nix-store -qd "$OUT")" | grep -v '\.drv$' | cachix push dinhanhtu

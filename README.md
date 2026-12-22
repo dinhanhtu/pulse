@@ -67,7 +67,8 @@ shell instead.
 
 Maintainers: `.github/workflows/nix.yml` builds `.#pulse` and `.#pulse-explain` on pushes to `main` and on
 manual runs, and pushes them only when the repository secret `CACHIX_AUTH_TOKEN` is set (GitHub > Settings >
-Secrets and variables > Actions). Pull requests build without pushing and without secrets.
+Secrets and variables > Actions). A push that Cachix refuses fails the build job. Pull requests build without
+pushing and without secrets.
 
 ## Why slow?
 
