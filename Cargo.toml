@@ -1,0 +1,42 @@
+[workspace]
+resolver = "3"
+members = ["crates/*"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.88"
+license = "MIT"
+publish = false
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+unused_imports = "deny"
+
+[workspace.lints.clippy]
+all = { level = "deny", priority = -1 }
+
+[workspace.dependencies]
+pulse-core = { path = "crates/pulse-core" }
+pulse-scene = { path = "crates/pulse-scene" }
+pulse-gui = { path = "crates/pulse-gui" }
+pulse-tui = { path = "crates/pulse-tui" }
+pulse-explain = { path = "crates/pulse-explain" }
+
+# Window front end: needed for plan decision 1 (egui on wgpu); `wayland`/`x11` keep the
+# window working on both session types without pulling the default accesskit stack.
+eframe = { version = "0.38", default-features = false, features = ["wgpu", "wayland", "x11", "default_fonts"] }
+# Terminal front end: text layer (plan decision 4) and the CPU rasteriser for pixel charts (decision 5).
+ratatui = { version = "0.30", default-features = false, features = ["crossterm"] }
+crossterm = "0.29"
+tiny-skia = "0.12"
+icy_sixel = "0.7"
+# Offscreen render for the golden-image test (TC-037): block on wgpu futures, encode PNGs.
+pollster = "1"
+png = "0.18"
+
+[profile.release]
+lto = "thin"
+strip = true
+codegen-units = 4
+panic = "abort"

@@ -1,0 +1,22 @@
+[package]
+name = "pulse-tui"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+pulse-core.workspace = true
+pulse-scene.workspace = true
+ratatui.workspace = true
+crossterm.workspace = true
+tiny-skia.workspace = true
+icy_sixel.workspace = true
+# Safe wrappers (the workspace forbids unsafe): timed reads of the terminal replies, window size in
+# pixels, and a pty for the detection tests. signal-hook restores the terminal on SIGTERM and SIGHUP.
+rustix = { version = "1", default-features = false, features = ["std", "event", "pty", "fs", "stdio", "termios"] }
+signal-hook = { version = "0.3", default-features = false, features = ["iterator"] }
+
+[lints]
+workspace = true

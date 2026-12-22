@@ -1,0 +1,6 @@
+host: load average: 8.30, 8.65, 10.11  cpu-pressure: some avg10=4.05 avg60=5.02 avg300=6.84 total=16736900543
+pulse: debug backend name=wayland
+pulse: debug frames drawn=21 measured=12 p50_ms=1.6 p99_ms=19.2 max_ms=19.2 dropped=1
+exit code: 0
+PASS: backend=wayland, frames reported, exit 0
+rc=0

@@ -1,0 +1,9 @@
+.em-sdd
+/target
+/result*
+AGENTS.project.md
+.mcp.json
+.serena/
+.env
+.env.*
+*.log

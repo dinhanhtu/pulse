@@ -1,0 +1,740 @@
+[
+  {
+    "ID": "TC-001",
+    "Scenario": "US1 open card",
+    "Testcase description": "Opening the Why slow card under CPU load shows a ranked finding with sentence, numbers and culprit",
+    "Priority": "P1",
+    "Pre-condition": "Fixture diagnosis series with cpu some avg10 at 35 for 3 samples and a hot app cgroup",
+    "Test steps": "1. Build WhyModel from the engine output after 3 samples\n2. Read headline and rows",
+    "Expected result": "One warning row: one plain sentence, evidence numbers, culprit label; headline names the resource",
+    "Actual result": "",
+    "Status": "Not Run",
+    "Tester": "",
+    "Notes": "Covers US1, PLS-WHY-FR-001, PLS-WHY-FR-017, PLS-WHY-FR-019, PLS-WHY-FR-008",
+    "Tags": [
+      "@smoke",
+      "@critical"
+    ]
+  },
+  {
+    "ID": "TC-002",
+    "Scenario": "US1 folded card",
+    "Testcase description": "Folded card shows fixed text and the sampler performs no diagnostic read",
+    "Priority": "P1",
+    "Pre-condition": "Sampler with fixture roots and read counter; Why card folded",
+    "Test steps": "1. Run 10 cycles folded\n2. Read counter\n3. Build card head",
+    "Expected result": "Counter is 0; head text is the fixed 'Open to check' line",
+    "Actual result": "",
+    "Status": "Not Run",
+    "Tester": "",
+    "Notes": "Covers PLS-WHY-FR-002, PLS-WHY-FR-003, PLS-WHY-FR-025",
+    "Tags": [
+      "@smoke",
+      "@critical"
+    ]
+  },
+  {
+    "ID": "TC-003",
+    "Scenario": "US1 open and fold",
+    "Testcase description": "Opening turns sampling on and folding or hiding turns it off and clears engine state",
+    "Priority": "P1",
+    "Pre-condition": "Sampler with fixtures",
+    "Test steps": "1. Set why_slow true, run 6 cycles\n2. Set false\n3. Run 6 cycles\n4. Set true again",
+    "Expected result": "Diag Some while open, None after fold, warm-up repeats on re-open",
+    "Actual result": "",
+    "Status": "Not Run",
+    "Tester": "",
+    "Notes": "Covers PLS-WHY-FR-003, EC9, PLS-WHY-FR-021",
+    "Tags": [
+      "@critical"
+    ]
+  },
+  {
+    "ID": "TC-004",
+    "Scenario": "US1 read allow-list",
+    "Testcase description": "Only the allow-listed files are opened by a diagnostic cycle",
+    "Priority": "P1",
+    "Pre-condition": "Fixture roots with an extra decoy file; strace or open-recording reader",
+    "Test steps": "1. Run diag cycles\n2. List opened paths",
+    "Expected result": "Every opened path matches the FR-004 list; decoy never opened; nothing under /proc/pid except stat, statm and io of cgroup members",
+    "Actual result": "",
+    "Status": "Not Run",
+    "Tester": "",
+    "Notes": "Covers PLS-WHY-FR-004, PLS-WHY-FR-044",
+    "Tags": [
+      "@critical"
+    ]
+  },
+  {
+    "ID": "TC-005",
+    "Scenario": "US1 cpu rule",
+    "Testcase description": "CPU pressure finding raises at 20 and 50 and stays quiet below",
+    "Priority": "P1",
+    "Pre-condition": "In-memory series cpu some avg10 = 19, 20, 49, 50",
+    "Test steps": "1. Push each value for 2+ samples\n2. Read severity",
+    "Expected result": "Nothing at 19; warning at 20; warning at 49; critical at 50",
+    "Actual result": "",
+    "Status": "Not Run",
+    "Tester": "",
+    "Notes": "Covers PLS-WHY-FR-008, PLS-WHY-FR-046, PLS-WHY-FR-020",
+    "Tags": [
+      "@boundary",
+      "@critical"
+    ]
+  },
+  {
+    "ID": "TC-006",
+    "Scenario": "US1 pressure sources",
+    "Testcase description": "System pressure parsed for cpu, memory and io including absent cpu full line",
+    "Priority": "P1",
+    "Pre-condition": "Fixture /proc/pressure files in modern and older shapes",
+    "Test steps": "1. Parse each\n2. Compare to expected structs",
+    "Expected result": "some and full avg10/60/300 and totals parsed; cpu without full line parsed; malformed line is unavailable",
+    "Actual result": "",
+    "Status": "Not Run",
+    "Tester": "",
+    "Notes": "Covers PLS-WHY-FR-005, EC3",
+    "Tags": [
+      "@critical"
+    ]
+  },
+  {
+    "ID": "TC-007",
+    "Scenario": "US1 memory rule",
+    "Testcase description": "Memory finding merges PSI, swap, direct reclaim and major faults",
+    "Priority": "P1",
+    "Pre-condition": "Series with mem some 10 and 30, full 5, swap and major-fault rates above and below 100 and 200 per s",
+    "Test steps": "1. Push series\n2. Read finding evidence",
+    "Expected result": "Warning at 10, critical at 30 or full 5; evidence lists swap, reclaim, faults; below thresholds no finding",
+    "Actual result": "",
+    "Status": "Not Run",
+    "Tester": "",
+    "Notes": "Covers PLS-WHY-FR-010, PLS-WHY-FR-046",
+    "Tags": [
+      "@boundary",
+      "@critical"
+    ]
+  },
+  {
+    "ID": "TC-008",
+    "Scenario": "US1 io and disk rules",
+    "Testcase description": "IO pressure combines with slowest device; disk latency needs enough IO",
+    "Priority": "P1",
+    "Pre-condition": "Series io some 10 and 30; block stats with await 49, 50, 200 ms at 4 and 5 IO/s; in-flight at 0.8 of nr_requests",
+    "Test steps": "1. Push series\n2. Read findings",
+    "Expected result": "IO pressure 10 warn, 30 crit, with device class and wait; disk latency only with at least 5 IO/s; queue rule raises",
+    "Actual result": "",
+    "Status": "Not Run",
+    "Tester": "",
+    "Notes": "Covers PLS-WHY-FR-011, PLS-WHY-FR-012, PLS-WHY-FR-046",
+    "Tags": [
+      "@boundary",
+      "@critical"
+    ]
+  },
+  {
+    "ID": "TC-009",
+    "Scenario": "US7 thermal and held back",
+    "Testcase description": "Thermal throttle and held-back CPU findings use counts, busy gate and reasons",
+    "Priority": "P2",
+    "Pre-condition": "Series with throttle count rising, 1000 ms per 10 s, CPU 69 and 70 percent busy, governor powersave, scaling max below cpuinfo max, no_turbo 1",
+    "Test steps": "1. Push each case\n2. Read findings",
+    "Expected result": "Throttle raises on a rise within 3 samples, critical at 1000 ms per 10 s; held-back only at 70 percent busy or more, with reason",
+    "Actual result": "",
+    "Status": "Not Run",
+    "Tester": "",
+    "Notes": "Covers US7, PLS-WHY-FR-008, PLS-WHY-FR-046",
+    "Tags": [
+      "@boundary",
+      "@critical"
+    ]
+  },
+  {
+    "ID": "TC-010",
+    "Scenario": "US7 interrupts",
+    "Testcase description": "Interrupt rules per source, total, NET_RX and TIMER with class",
+    "Priority": "P2",
+    "Pre-condition": "Two /proc/interrupts and /proc/softirqs reads with known deltas",
+    "Test steps": "1. Compute rates\n2. Push\n3. Read findings",
+    "Expected result": "Raises at 20000 per s single source, 50000 total, 20000 NET_RX or TIMER; class of source set; below none",
+    "Actual result": "",
+    "Status": "Not Run",
+    "Tester": "",
+    "Notes": "Covers PLS-WHY-FR-009, PLS-WHY-FR-046, US7",
+    "Tags": [
+      "@boundary"
+    ]
+  },
+  {
+    "ID": "TC-011",
+    "Scenario": "US7 gpu",
+    "Testcase description": "GPU busy and clock findings for amdgpu, i915, xe; NVIDIA gives no rows",
+    "Priority": "P2",
+    "Pre-condition": "Fixture drm trees for each driver and one unknown driver",
+    "Test steps": "1. Read each\n2. Push\n3. Read findings",
+    "Expected result": "amdgpu 95 percent busy warning; i915 or xe clock at 95 percent of max is info; unknown driver no rows, no error",
+    "Actual result": "",
+    "Status": "Not Run",
+    "Tester": "",
+    "Notes": "Covers PLS-WHY-FR-013, EC8, US7",
+    "Tags": [
+      "@boundary"
+    ]
+  },
+  {
+    "ID": "TC-012",
+    "Scenario": "US7 driver list",
+    "Testcase description": "Driver list read once per card open with versions and use counts, never a finding",
+    "Priority": "P2",
+    "Pre-condition": "Fixture /proc/modules and /sys/module/*/version",
+    "Test steps": "1. Open card\n2. Read drivers\n3. Open again",
+    "Expected result": "List has name, version where present, use count; read once per open; absent file shows unavailable; no finding made from it",
+    "Actual result": "",
+    "Status": "Not Run",
+    "Tester": "",
+    "Notes": "Covers PLS-WHY-FR-014, US7",
+    "Tags": [
+      "@smoke"
+    ]
+  },
+  {
+    "ID": "TC-013",
+    "Scenario": "US4 unavailable paths",
+    "Testcase description": "Every source absent, unreadable or malformed is unavailable, never zero",
+    "Priority": "P1",
+    "Pre-condition": "Fixture roots each missing one source; one with an unreadable file; one with a garbled file",
+    "Test steps": "1. Read sample\n2. Push 4 samples\n3. Build model",
+    "Expected result": "No panic; unavailable list names the source; no calm; card says Nothing found and what could not be checked",
+    "Actual result": "",
+    "Status": "Not Run",
+    "Tester": "",
+    "Notes": "Covers US4, PLS-WHY-FR-015, PLS-WHY-FR-023, EC1, EC3, EC7",
+    "Tags": [
+      "@critical"
+    ]
+  },
+  {
+    "ID": "TC-014",
+    "Scenario": "US4 no privilege",
+    "Testcase description": "No code path needs privilege",
+    "Priority": "P1",
+    "Pre-condition": "Source tree and scripts",
+    "Test steps": "1. Run the grep for sudo, pkexec, setuid\n2. Run diag cycles as a normal user",
+    "Expected result": "No match; cycles complete with every reachable source readable or unavailable",
+    "Actual result": "",
+    "Status": "Not Run",
+    "Tester": "",
+    "Notes": "Covers US4, PLS-WHY-FR-004, PLS-WHY-FR-044",
+    "Tags": [
+      "@critical"
+    ]
+  },
+  {
+    "ID": "TC-015",
+    "Scenario": "US4 cgroup v1 and descent bounds",
+    "Testcase description": "cgroup v1 gives no unit; thousands of cgroups stay within 40 reads and depth 6",
+    "Priority": "P1",
+    "Pre-condition": "Fixture with v1 layout; fixture with 2000 cgroups",
+    "Test steps": "1. Run descent on each\n2. Count reads and depth",
+    "Expected result": "v1: finding shown without unit; large tree at most 40 reads and depth at most 6",
+    "Actual result": "",
+    "Status": "Not Run",
+    "Tester": "",
+    "Notes": "Covers PLS-WHY-FR-006, EC2, EC6",
+    "Tags": [
+      "@boundary"
+    ]
+  },
+  {
+    "ID": "TC-016",
+    "Scenario": "US3 culprit by descent",
+    "Testcase description": "Descent names the hot cgroup and the top process; vanished entries skipped",
+    "Priority": "P1",
+    "Pre-condition": "Fixture tree: one hot leaf, two quiet siblings, one process with the top tick delta; one cgroup removed mid-run",
+    "Test steps": "1. Run descent\n2. Remove a cgroup\n3. Run again",
+    "Expected result": "Hot leaf named by UnitPath; top process comm shown; removed cgroup falls back to parent without error",
+    "Actual result": "",
+    "Status": "Not Run",
+    "Tester": "",
+    "Notes": "Covers US3, PLS-WHY-FR-006, PLS-WHY-FR-007, EC5",
+    "Tags": [
+      "@smoke",
+      "@critical"
+    ]
+  },
+  {
+    "ID": "TC-017",
+    "Scenario": "US3 culprit stability",
+    "Testcase description": "A culprit changes only after 3 agreeing samples",
+    "Priority": "P1",
+    "Pre-condition": "Series where two cgroups alternate as hottest",
+    "Test steps": "1. Push 30 samples\n2. Record culprit changes",
+    "Expected result": "Culprit does not flicker; changes only after 3 agreeing samples",
+    "Actual result": "",
+    "Status": "Not Run",
+    "Tester": "",
+    "Notes": "Covers US3, PLS-WHY-FR-020",
+    "Tags": [
+      "@critical"
+    ]
+  },
+  {
+    "ID": "TC-018",
+    "Scenario": "US2 calm result",
+    "Testcase description": "Calm line shown when ready, no finding and all required sources readable",
+    "Priority": "P1",
+    "Pre-condition": "Series with all values low",
+    "Test steps": "1. Push 2 samples\n2. Build model",
+    "Expected result": "Headline 'Nothing is slowing this PC right now' with a few calm figures",
+    "Actual result": "",
+    "Status": "Not Run",
+    "Tester": "",
+    "Notes": "Covers US2, PLS-WHY-FR-022",
+    "Tags": [
+      "@smoke",
+      "@critical"
+    ]
+  },
+  {
+    "ID": "TC-019",
+    "Scenario": "US2 warm-up",
+    "Testcase description": "Fewer than 2 samples shows checking and raises nothing",
+    "Priority": "P1",
+    "Pre-condition": "Fresh engine",
+    "Test steps": "1. Push 1 sample with high values\n2. Build model\n3. Push second sample",
+    "Expected result": "First: Checking, no finding; after the second the rules apply",
+    "Actual result": "",
+    "Status": "Not Run",
+    "Tester": "",
+    "Notes": "Covers US2, PLS-WHY-FR-021",
+    "Tags": [
+      "@boundary"
+    ]
+  },
+  {
+    "ID": "TC-020",
+    "Scenario": "US2 hysteresis",
+    "Testcase description": "Alternating values do not flicker; clearing needs 4 samples under 0.7 of entry",
+    "Priority": "P1",
+    "Pre-condition": "Alternating series 60 samples over and under entry; series dropping to 0.75 and 0.69 of entry",
+    "Test steps": "1. Replay each\n2. Record list changes",
+    "Expected result": "At most 2 list changes in the alternating run; raise after 2, clear after 4 under 0.7 x entry; severity up 2, down 4",
+    "Actual result": "",
+    "Status": "Not Run",
+    "Tester": "",
+    "Notes": "Covers US2, PLS-WHY-FR-020, PLS-WHY-FR-018, PLS-WHY-FR-019",
+    "Tags": [
+      "@boundary",
+      "@critical"
+    ]
+  },
+  {
+    "ID": "TC-021",
+    "Scenario": "US2 ranking and limits",
+    "Testcase description": "Ranking by severity then priority then first raised; 3 shown, 8 listed",
+    "Priority": "P1",
+    "Pre-condition": "Series with 10 raised findings of mixed severity",
+    "Test steps": "1. Push\n2. Read order and counts",
+    "Expected result": "Order by severity then fixed priority then time raised, never by value; 3 visible, 8 listed",
+    "Actual result": "",
+    "Status": "Not Run",
+    "Tester": "",
+    "Notes": "Covers PLS-WHY-FR-018, PLS-WHY-FR-019, PLS-WHY-FR-017",
+    "Tags": [
+      "@boundary"
+    ]
+  },
+  {
+    "ID": "TC-022",
+    "Scenario": "US2 interval 5s",
+    "Testcase description": "At a 5 second interval hysteresis counts samples and the card explains the delay",
+    "Priority": "P2",
+    "Pre-condition": "Sampler at interval 5 s",
+    "Test steps": "1. Run cycles with a finding then low values\n2. Build model",
+    "Expected result": "One diag sample per cycle; clear takes 4 samples; help line notes the delay",
+    "Actual result": "",
+    "Status": "Not Run",
+    "Tester": "",
+    "Notes": "Covers EC10, PLS-WHY-FR-024, PLS-WHY-FR-020",
+    "Tags": [
+      "@boundary"
+    ]
+  },
+  {
+    "ID": "TC-023",
+    "Scenario": "US2 counter backwards",
+    "Testcase description": "A counter that goes backwards skips that rate for one sample",
+    "Priority": "P2",
+    "Pre-condition": "Two vmstat reads where the second is smaller",
+    "Test steps": "1. Compute rates\n2. Push",
+    "Expected result": "No negative or huge rate; no finding from it; next sample continues",
+    "Actual result": "",
+    "Status": "Not Run",
+    "Tester": "",
+    "Notes": "Covers EC4, PLS-WHY-FR-015",
+    "Tags": [
+      "@boundary"
+    ]
+  },
+  {
+    "ID": "TC-024",
+    "Scenario": "US2 pure engine",
+    "Testcase description": "Same sample series gives the same diagnosis; engine does no I/O or clock reads",
+    "Priority": "P1",
+    "Pre-condition": "Series of samples",
+    "Test steps": "1. Push series twice into two engines\n2. Compare\n3. Run with no clock and no file access",
+    "Expected result": "Identical diagnoses; engine compiles with no clock or I/O imports",
+    "Actual result": "",
+    "Status": "Not Run",
+    "Tester": "",
+    "Notes": "Covers PLS-WHY-FR-016",
+    "Tags": [
+      "@critical"
+    ]
+  },
+  {
+    "ID": "TC-025",
+    "Scenario": "US5 parity",
+    "Testcase description": "Window and terminal draw identical card content from one WhyModel",
+    "Priority": "P1",
+    "Pre-condition": "Three fixture diagnoses: findings, calm, unavailable",
+    "Test steps": "1. Build WhyModel\n2. Extract text from both front ends\n3. Compare",
+    "Expected result": "Same headline, rows, severity word, evidence and culprit in both; contrast of severity tokens at least 3:1 in both themes",
+    "Actual result": "",
+    "Status": "Not Run",
+    "Tester": "",
+    "Notes": "Covers US5, PLS-WHY-FR-027, PLS-WHY-FR-001",
+    "Tags": [
+      "@smoke",
+      "@critical",
+      "@e2e"
+    ]
+  },
+  {
+    "ID": "TC-026",
+    "Scenario": "US5 e2e open card in both",
+    "Testcase description": "Open the card in the window and the terminal on a live host",
+    "Priority": "P1",
+    "Pre-condition": "Headless cage session, both front ends running",
+    "Test steps": "1. Expand the card with Tab and Enter and with click\n2. Screenshot both",
+    "Expected result": "Card opens in both, text matches, folded state persists across restart",
+    "Actual result": "",
+    "Status": "Not Run",
+    "Tester": "",
+    "Notes": "Covers US5, US6, PLS-WHY-FR-001, PLS-WHY-FR-003",
+    "Tags": [
+      "@e2e"
+    ]
+  },
+  {
+    "ID": "TC-027",
+    "Scenario": "US6 folded idle",
+    "Testcase description": "Folded idle stays at or below 1.0 percent in both front ends",
+    "Priority": "P1",
+    "Pre-condition": "Release build, all cards folded, headless cage, 60 s",
+    "Test steps": "1. Run scripts/idle-run.sh for each front end\n2. Record in measurements.md",
+    "Expected result": "Each at or below 1.0 percent folded CPU, numbers recorded",
+    "Actual result": "",
+    "Status": "Not Run",
+    "Tester": "",
+    "Notes": "Covers US6, PLS-WHY-FR-025",
+    "Tags": [
+      "@critical",
+      "@e2e"
+    ]
+  },
+  {
+    "ID": "TC-028",
+    "Scenario": "US6 open cost",
+    "Testcase description": "Card-open cost measured and recorded; exception only if over 1.0 percent",
+    "Priority": "P1",
+    "Pre-condition": "Release build, only the Why card expanded, 60 s per front end",
+    "Test steps": "1. Run idle-run.sh with the card open\n2. Run diag_cost example\n3. Record",
+    "Expected result": "Numbers recorded; decision on ADR-011 recorded; no pre-approved exception",
+    "Actual result": "",
+    "Status": "Not Run",
+    "Tester": "",
+    "Notes": "Covers US6, PLS-WHY-FR-026, PLS-WHY-FR-024",
+    "Tags": [
+      "@critical",
+      "@e2e"
+    ]
+  },
+  {
+    "ID": "TC-029",
+    "Scenario": "US8 explain flow",
+    "Testcase description": "Explain runs the fake runtime and prints findings, label and sanitised text",
+    "Priority": "P2",
+    "Pre-condition": "Config pointing at the fake runtime script and a dummy model file",
+    "Test steps": "1. Run pulse explain --yes\n2. Read stdout",
+    "Expected result": "Findings first, then the label, then the model text; exit 0",
+    "Actual result": "",
+    "Status": "Not Run",
+    "Tester": "",
+    "Notes": "Covers US8, PLS-WHY-FR-028, PLS-WHY-FR-040, PLS-WHY-FR-034, PLS-WHY-FR-035",
+    "Tags": [
+      "@smoke",
+      "@e2e"
+    ]
+  },
+  {
+    "ID": "TC-030",
+    "Scenario": "US8 dry run and show prompt",
+    "Testcase description": "Dry run and show-prompt print the prompt without or before running",
+    "Priority": "P2",
+    "Pre-condition": "No config at all for dry run; fake runtime for show-prompt",
+    "Test steps": "1. Run --dry-run\n2. Run --show-prompt --yes",
+    "Expected result": "Dry run prints prompt, exit 0, no child; show-prompt prints then runs",
+    "Actual result": "",
+    "Status": "Not Run",
+    "Tester": "",
+    "Notes": "Covers US8, PLS-WHY-FR-028, PLS-WHY-FR-033",
+    "Tags": [
+      "@smoke"
+    ]
+  },
+  {
+    "ID": "TC-031",
+    "Scenario": "US9 confirmation",
+    "Testcase description": "On a tty the prompt is shown and a default-no question asked; off a tty none",
+    "Priority": "P2",
+    "Pre-condition": "Pty rig and a pipe",
+    "Test steps": "1. Run in pty, answer N\n2. Run in pty with --yes\n3. Run with piped stdout",
+    "Expected result": "N: exit 0, no child; --yes: runs; pipe: runs without asking",
+    "Actual result": "",
+    "Status": "Not Run",
+    "Tester": "",
+    "Notes": "Covers US9, PLS-WHY-FR-033, EC14",
+    "Tags": [
+      "@critical"
+    ]
+  },
+  {
+    "ID": "TC-032",
+    "Scenario": "US9 scrubber property",
+    "Testcase description": "Hostile strings never reach the prompt and every byte is in the template vocabulary",
+    "Priority": "P2",
+    "Pre-condition": "Generated diagnoses with hostile unit, device, comm and interface names",
+    "Test steps": "1. Scrub and render for 1000+ cases\n2. Compare to benign twin\n3. Check bytes",
+    "Expected result": "Prompt equals the benign twin; only template words, digits, point and space; unit classes from path shape",
+    "Actual result": "",
+    "Status": "Not Run",
+    "Tester": "",
+    "Notes": "Covers US9, PLS-WHY-FR-030, PLS-WHY-FR-031, EC11, PLS-WHY-FR-032",
+    "Tags": [
+      "@critical",
+      "@boundary"
+    ]
+  },
+  {
+    "ID": "TC-033",
+    "Scenario": "US9 unavailable in prompt",
+    "Testcase description": "The prompt says which data was unavailable",
+    "Priority": "P2",
+    "Pre-condition": "Diagnosis with PSI unavailable",
+    "Test steps": "1. Scrub\n2. Render prompt",
+    "Expected result": "Prompt names the unavailable source class and does not claim calm",
+    "Actual result": "",
+    "Status": "Not Run",
+    "Tester": "",
+    "Notes": "Covers EC13, PLS-WHY-FR-032",
+    "Tags": [
+      "@boundary"
+    ]
+  },
+  {
+    "ID": "TC-034",
+    "Scenario": "US9 config",
+    "Testcase description": "Config keys, ranges and example output; reading only",
+    "Priority": "P2",
+    "Pre-condition": "Config files: valid, unknown key, out-of-range, relative model path",
+    "Test steps": "1. Load each\n2. Run --print-config-example and compare file listing",
+    "Expected result": "Valid loads; others exit 64 naming the key; example printed, no file written",
+    "Actual result": "",
+    "Status": "Not Run",
+    "Tester": "",
+    "Notes": "Covers PLS-WHY-FR-034, PLS-WHY-FR-028, PLS-WHY-FR-035",
+    "Tags": [
+      "@boundary"
+    ]
+  },
+  {
+    "ID": "TC-035",
+    "Scenario": "US10 failure matrix",
+    "Testcase description": "Each failure maps to its exit code with one message",
+    "Priority": "P2",
+    "Pre-condition": "Fake runtime and fake Spawner",
+    "Test steps": "1. No runtime\n2. No model\n3. Model over 0.8 of cap\n4. Non-zero\n5. Signal\n6. Memory breach\n7. Timeout\n8. Empty output",
+    "Expected result": "Exit 5, 6, 6, 7, 7, 7, 8, 9; message names the cause and the fix; child reaped",
+    "Actual result": "",
+    "Status": "Not Run",
+    "Tester": "",
+    "Notes": "Covers US10, PLS-WHY-FR-039, PLS-WHY-FR-037, PLS-WHY-FR-038",
+    "Tags": [
+      "@critical",
+      "@e2e"
+    ]
+  },
+  {
+    "ID": "TC-036",
+    "Scenario": "US10 hostile output",
+    "Testcase description": "Escape sequences, huge output and whitespace-only output are sanitised or rejected",
+    "Priority": "P2",
+    "Pre-condition": "Fake runtime printing ESC sequences, 1 MiB, only spaces",
+    "Test steps": "1. Run each\n2. Read stdout",
+    "Expected result": "Controls removed except newline and tab; capped at 4 KiB; whitespace only exits 9",
+    "Actual result": "",
+    "Status": "Not Run",
+    "Tester": "",
+    "Notes": "Covers EC12, PLS-WHY-FR-040, PLS-WHY-FR-037",
+    "Tags": [
+      "@boundary",
+      "@critical"
+    ]
+  },
+  {
+    "ID": "TC-037",
+    "Scenario": "US10 ctrl-c",
+    "Testcase description": "Ctrl-C during explain kills the child and leaves no process",
+    "Priority": "P2",
+    "Pre-condition": "Pty rig, fake runtime that sleeps",
+    "Test steps": "1. Start explain --yes\n2. Send SIGINT to the group\n3. List children",
+    "Expected result": "pulse exits, child gone; documented limit for SIGTERM to pulse alone",
+    "Actual result": "",
+    "Status": "Not Run",
+    "Tester": "",
+    "Notes": "Covers EC15, PLS-WHY-FR-038, US10",
+    "Tags": [
+      "@critical"
+    ]
+  },
+  {
+    "ID": "TC-038",
+    "Scenario": "US8 no idle cost",
+    "Testcase description": "Explain has no idle cost and the front ends do not depend on it",
+    "Priority": "P2",
+    "Pre-condition": "Workspace",
+    "Test steps": "1. cargo tree for pulse-gui and pulse-tui\n2. Idle run after the feature",
+    "Expected result": "No pulse-explain in either tree; idle numbers unchanged",
+    "Actual result": "",
+    "Status": "Not Run",
+    "Tester": "",
+    "Notes": "Covers PLS-WHY-FR-029, PLS-WHY-FR-042, US8",
+    "Tags": [
+      "@critical"
+    ]
+  },
+  {
+    "ID": "TC-039",
+    "Scenario": "US9 privacy no network",
+    "Testcase description": "No network code, no writes, no socket in pulse during a card-open run and a fake explain run",
+    "Priority": "P2",
+    "Pre-condition": "strace script, card open 60 s, fake explain run",
+    "Test steps": "1. Run scripts/privacy-strace.sh\n2. cargo tree on pulse-explain",
+    "Expected result": "No socket or connect from pulse; no write outside ui.toml; no network crate",
+    "Actual result": "",
+    "Status": "Not Run",
+    "Tester": "",
+    "Notes": "Covers PLS-WHY-FR-036, PLS-WHY-FR-044, PLS-WHY-FR-050, US9",
+    "Tags": [
+      "@critical",
+      "@e2e"
+    ]
+  },
+  {
+    "ID": "TC-040",
+    "Scenario": "US8 no accuracy claim",
+    "Testcase description": "README, help and output make no accuracy claim",
+    "Priority": "P2",
+    "Pre-condition": "Built binary and README",
+    "Test steps": "1. Read help and output\n2. Search README for accuracy words",
+    "Expected result": "Label says may be wrong; no accuracy claim",
+    "Actual result": "",
+    "Status": "Not Run",
+    "Tester": "",
+    "Notes": "Covers PLS-WHY-FR-041, PLS-WHY-FR-040",
+    "Tags": [
+      "@smoke"
+    ]
+  },
+  {
+    "ID": "TC-041",
+    "Scenario": "US11 hard cap",
+    "Testcase description": "Optional hard cap runs the runtime in a transient scope when usable",
+    "Priority": "P3",
+    "Pre-condition": "hard_cap auto; systemd-run available and not available",
+    "Test steps": "1. Build the spec\n2. Run with each",
+    "Expected result": "Scope used when usable; otherwise falls back to the soft cap with a note; breach kills the scope",
+    "Actual result": "",
+    "Status": "Not Run",
+    "Tester": "",
+    "Notes": "Covers US11, PLS-WHY-FR-045",
+    "Tags": [
+      "@boundary"
+    ]
+  },
+  {
+    "ID": "TC-042",
+    "Scenario": "US11 hard cap off",
+    "Testcase description": "Default hard cap is off and nothing about systemd is touched",
+    "Priority": "P3",
+    "Pre-condition": "Default config",
+    "Test steps": "1. Run explain with fake runtime\n2. Inspect spawn argv",
+    "Expected result": "No systemd-run in argv",
+    "Actual result": "",
+    "Status": "Not Run",
+    "Tester": "",
+    "Notes": "Covers US11, PLS-WHY-FR-045",
+    "Tags": [
+      "@boundary"
+    ]
+  },
+  {
+    "ID": "TC-043",
+    "Scenario": "US8 smoke real model",
+    "Testcase description": "Optional real-model smoke: wall time and peak memory on this PC",
+    "Priority": "P3",
+    "Pre-condition": "A user-named runtime and model; marked optional",
+    "Test steps": "1. Run scripts/explain-smoke.sh\n2. Record time, RSS, CPU vs Vulkan",
+    "Expected result": "Numbers recorded; or skipped with a stated reason",
+    "Actual result": "",
+    "Status": "Not Run",
+    "Tester": "",
+    "Notes": "Covers US8, PLS-WHY-FR-043, PLS-WHY-FR-035",
+    "Tags": [
+      "@e2e"
+    ]
+  },
+  {
+    "ID": "TC-044",
+    "Scenario": "QA contracts and docs",
+    "Testcase description": "Contracts, amendments, README, ADRs and file limits",
+    "Priority": "P1",
+    "Pre-condition": "Implementation complete",
+    "Test steps": "1. Check contract statuses and amendment decisions\n2. Run scripts/check-lines.sh, fmt, clippy, tests\n3. Read README and ADR files\n4. Check CT-001..005 changes against the authorised amendments",
+    "Expected result": "Only authorised amendments applied; all gates pass; README sections and ADR-009, ADR-010 present; no new dependency",
+    "Actual result": "",
+    "Status": "Not Run",
+    "Tester": "",
+    "Notes": "Covers PLS-WHY-FR-047, PLS-WHY-FR-048, PLS-WHY-FR-049",
+    "Tags": [
+      "@smoke"
+    ]
+  },
+  {
+    "ID": "TC-045",
+    "Scenario": "QA fixtures privacy",
+    "Testcase description": "Fixtures and docs use generic names",
+    "Priority": "P1",
+    "Pre-condition": "New files",
+    "Test steps": "1. Run scripts/privacy-check.sh\n2. grep fixtures for real host and user names",
+    "Expected result": "No match",
+    "Actual result": "",
+    "Status": "Not Run",
+    "Tester": "",
+    "Notes": "Covers PLS-WHY-FR-050, PLS-WHY-FR-046",
+    "Tags": [
+      "@smoke"
+    ]
+  }
+]

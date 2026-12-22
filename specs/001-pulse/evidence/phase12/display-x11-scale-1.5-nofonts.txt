@@ -1,0 +1,7 @@
+host: load average: 7.27, 8.10, 10.10  cpu-pressure: some avg10=2.63 avg60=5.49 avg300=7.44 total=16731200289
+pulse: debug backend name=x11
+pulse: debug frames drawn=130 measured=82 p50_ms=3.3 p99_ms=71.7 max_ms=71.7 dropped=4
+exit code: 0
+screenshot: removed from the public repo (it showed a real session) (1280 x 720)
+PASS: x11 scale=1.5 --no-fonts
+rc=0

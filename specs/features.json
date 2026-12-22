@@ -1,0 +1,30 @@
+{
+  "project": {
+    "name": "",
+    "summary": "",
+    "totalFeatures": 1,
+    "p1Count": 0,
+    "p2Count": 1,
+    "p3Count": 0
+  },
+  "epics": [
+    {
+      "id": "features",
+      "name": "Features",
+      "description": "",
+      "features": [
+        {
+          "id": "002-why-slow",
+          "slug": "002-why-slow",
+          "name": "Why slow: kernel-facts card and optional local explainer",
+          "description": "A Why slow card in both front ends (pure rules over read-only kernel data) and an optional pulse explain subcommand that runs a small local model.",
+          "priority": "P2",
+          "complexity": "medium",
+          "status": "todo",
+          "notes": "",
+          "category": "feature"
+        }
+      ]
+    }
+  ]
+}

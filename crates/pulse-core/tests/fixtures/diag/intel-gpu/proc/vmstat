@@ -1,0 +1,11 @@
+nr_free_pages 123456
+pgpgin 1000
+pswpin 10
+pswpout 20
+allocstall_dma 0
+allocstall_dma32 1
+allocstall_normal 2
+allocstall_movable 3
+pgscan_direct 40
+pgmajfault 50
+pgfault 99999

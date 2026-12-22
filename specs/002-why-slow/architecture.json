@@ -1,0 +1,43 @@
+{
+  "name": "pulse",
+  "proj": "PLS", "feat": "WHY", "scope": "feature", "generated": "2026-12-22",
+  "notes": { "C3": "New and changed components for why slow: diag in pulse-core (pure engine, readers), why in pulse-scene (card text). pulse-explain is a separate container that gui and tui never depend on." },
+  "elements": [
+    { "id": "user", "type": "person", "name": "Desktop user", "desc": "Opens the Why slow card; optionally runs `pulse explain`." },
+    { "id": "pulse", "type": "system", "name": "pulse", "desc": "Calm system monitor; adds a Why slow card and an optional explain subcommand." },
+    { "id": "kernel", "type": "external", "name": "Linux kernel", "desc": "procfs, sysfs, cgroup v2 pressure files, drm and cpufreq attributes, read-only and unprivileged." },
+    { "id": "runtime", "type": "external", "name": "Local model runtime", "desc": "User-installed llama-cli (recommended), ollama or a custom command; runs a small local model; not part of pulse." },
+    { "id": "bin", "type": "container", "name": "pulse (bin)", "tech": "Rust, clap", "parent": "pulse", "desc": "CLI; adds `pulse explain` and exit codes 5 to 9 (CT-004 1.2, CT-007).", "evidence": "crates/pulse/src/cli.rs" },
+    { "id": "gui", "type": "container", "name": "pulse-gui", "tech": "Rust, egui", "parent": "pulse", "desc": "Draws the WhyModel as a card body.", "evidence": "crates/pulse-gui/src/app.rs" },
+    { "id": "tui", "type": "container", "name": "pulse-tui", "tech": "Rust, ratatui", "parent": "pulse", "desc": "Draws the WhyModel as card text.", "evidence": "crates/pulse-tui/src/app.rs" },
+    { "id": "scene", "type": "container", "name": "pulse-scene", "tech": "Rust (no toolkit)", "parent": "pulse", "desc": "Shared render model; adds the Why card and WhyModel (CT-002 1.4).", "evidence": "crates/pulse-scene/src/lib.rs" },
+    { "id": "core", "type": "container", "name": "pulse-core", "tech": "Rust, rustix", "parent": "pulse", "desc": "Sampler; adds diagnostic readers and the pure rules engine (CT-001 1.5, CT-006).", "evidence": "crates/pulse-core/src/lib.rs" },
+    { "id": "explain", "type": "container", "name": "pulse-explain", "tech": "Rust, serde, toml, rustix (no network code)", "parent": "pulse", "desc": "Config, scrubber (closed typed input), prompt, runner with timeout and memory watchdog (CT-007). New crate.", "evidence": "crates/pulse-explain/src/lib.rs" },
+    { "id": "state", "type": "db", "name": "ui.toml", "tech": "TOML in $XDG_STATE_HOME/pulse", "parent": "pulse", "desc": "Gains \"why\" as an expanded card id; still the only file pulse writes." },
+    { "id": "cfg", "type": "db", "name": "explain.toml", "tech": "TOML in $XDG_CONFIG_HOME/pulse", "parent": "pulse", "desc": "Runtime, model path, limits. Read-only; never written by pulse." },
+    { "id": "diag", "type": "component", "name": "diag (readers + engine)", "tech": "diag/*.rs", "parent": "core", "desc": "Reads pressure, vmstat, interrupts, throttle, cpufreq, block, gpu, drivers; bounded cgroup descent; pure Diagnoser with hysteresis and ranking.", "evidence": "crates/pulse-core/src/diag/mod.rs" },
+    { "id": "sampler", "type": "component", "name": "Sampler (extended)", "tech": "sampler/*.rs", "parent": "core", "desc": "Owns the Diagnoser; calls read_sample on a 2 s cadence only while why_slow is visible; publishes Snapshot::diag.", "evidence": "crates/pulse-core/src/sampler/mod.rs" },
+    { "id": "why", "type": "component", "name": "WhyModel", "tech": "why/*.rs", "parent": "scene", "desc": "Turns a Diagnosis into headline, ranked rows with sentences, calm line, unavailable line, driver list.", "evidence": "crates/pulse-scene/src/why/mod.rs" },
+    { "id": "scrub", "type": "component", "name": "Scrubber + prompt", "tech": "scrub.rs, input.rs, prompt.rs", "parent": "explain", "desc": "Diagnosis to closed ExplainInput (no String), then the fixed explain-v1 prompt.", "evidence": "crates/pulse-explain/src/scrub.rs" },
+    { "id": "runner", "type": "component", "name": "Runner", "tech": "runner.rs, watchdog.rs, adapters.rs", "parent": "explain", "desc": "Spawns the runtime without a shell, polls exit and VmRSS, kills and reaps, sanitises output, maps to exit codes.", "evidence": "crates/pulse-explain/src/runner.rs" }
+  ],
+  "relationships": [
+    { "from": "user", "to": "pulse", "desc": "Opens the card; runs explain and confirms the shown prompt", "protocol": "window / terminal / CLI" },
+    { "from": "pulse", "to": "kernel", "desc": "Reads diagnostic counters while the card is open", "protocol": "procfs, sysfs, cgroup2 (read-only, unprivileged)" },
+    { "from": "bin", "to": "explain", "desc": "Dispatches the explain subcommand", "protocol": "Rust call" },
+    { "from": "explain", "to": "runtime", "desc": "Spawns one child per run; kills it on timeout or memory breach", "protocol": "process spawn (argv, no shell)" },
+    { "from": "explain", "to": "cfg", "desc": "Reads configuration", "protocol": "file read" },
+    { "from": "explain", "to": "core", "desc": "Samples a short window with the same engine", "protocol": "Rust call" },
+    { "from": "gui", "to": "scene", "desc": "Draws WhyModel", "protocol": "Rust call" },
+    { "from": "tui", "to": "scene", "desc": "Draws WhyModel", "protocol": "Rust call" },
+    { "from": "scene", "to": "core", "desc": "Reads Snapshot::diag", "protocol": "Rust call" },
+    { "from": "gui", "to": "core", "desc": "Sets the visible set; fold state", "protocol": "Rust call" },
+    { "from": "tui", "to": "core", "desc": "Sets the visible set; fold state", "protocol": "Rust call" },
+    { "from": "sampler", "to": "diag", "desc": "Calls read_sample and Diagnoser::push on cadence", "protocol": "Rust call" },
+    { "from": "diag", "to": "kernel", "desc": "Reads files", "protocol": "procfs, sysfs" },
+    { "from": "why", "to": "diag", "desc": "Reads Diagnosis", "protocol": "Rust call" },
+    { "from": "scrub", "to": "diag", "desc": "Reads typed findings only", "protocol": "Rust call" },
+    { "from": "runner", "to": "scrub", "desc": "Takes the rendered prompt", "protocol": "Rust call" },
+    { "from": "pulse", "to": "state", "desc": "Persists expanded cards", "protocol": "TOML file" }
+  ]
+}

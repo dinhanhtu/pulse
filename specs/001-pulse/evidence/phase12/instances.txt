@@ -1,0 +1,30 @@
+host: load average: 7.46, 9.38, 11.16  cpu-pressure: some avg10=9.87 avg60=8.30 avg300=9.89 total=16710306734
+both alive: A=<pid> B=<pid>
+B exit code: 0
+A exit code: 0
+--- A stderr
+pulse: debug backend name=wayland
+pulse: debug frames drawn=162 measured=150 p50_ms=16.1 p99_ms=41.3 max_ms=56.6 dropped=4
+--- A ui.toml
+version = 1
+theme = "dark"
+expanded = ["cpu"]
+folded_units = []
+proc_mode = "grouped"
+sort = "cpu"
+sort_desc = true
+units_seeded = false
+--- B stderr
+pulse: debug backend name=wayland
+pulse: debug frames drawn=92 measured=83 p50_ms=16.0 p99_ms=69.1 max_ms=69.1 dropped=5
+--- B ui.toml
+version = 1
+theme = "dark"
+expanded = ["memory"]
+folded_units = []
+proc_mode = "grouped"
+sort = "cpu"
+sort_desc = true
+units_seeded = false
+PASS: two instances ran together and each saved its own state (A: expanded = ["cpu"], B: expanded = ["memory"])
+rc=0

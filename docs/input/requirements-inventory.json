@@ -1,0 +1,492 @@
+[
+  {
+    "id": "REQ-001",
+    "text": "pulse is a Linux system monitor that is calm and uncluttered, and more beautiful and smoother than btop.",
+    "source": "docs/input/pulse.md:12-13",
+    "category": "functional",
+    "status": "active"
+  },
+  {
+    "id": "REQ-002",
+    "text": "Two front ends share ONE core crate and ONE render model: A (native GPU window) and B (terminal).",
+    "source": "docs/input/pulse.md:12-13",
+    "category": "constraint",
+    "status": "active"
+  },
+  {
+    "id": "REQ-003",
+    "text": "Front end A is a native GPU window written in Rust on wgpu through egui or iced; the plan chooses and justifies the toolkit after a comparison (smoothness, anti-aliased area charts, animated expand/collapse, Wayland/Hyprland support, binary size, maintenance).",
+    "source": "docs/input/pulse.md:15-17",
+    "category": "constraint",
+    "status": "active"
+  },
+  {
+    "id": "REQ-004",
+    "text": "Front end B draws the same charts as real anti-aliased pixel graphics sent to the terminal as images with the kitty graphics protocol, with a sixel fallback, for terminals that support them (kitty, ghostty, wezterm; foot via sixel).",
+    "source": "docs/input/pulse.md:18-20",
+    "category": "functional",
+    "status": "active"
+  },
+  {
+    "id": "REQ-005",
+    "text": "In B, text (labels, numbers, process rows) is ordinary terminal text and graphs are never made of characters.",
+    "source": "docs/input/pulse.md:20-21",
+    "category": "functional",
+    "status": "active"
+  },
+  {
+    "id": "REQ-006",
+    "text": "If the terminal supports neither image protocol, B says so clearly (helpful message, non-zero exit) and does not fall back to character graphs; the plan records this decision.",
+    "source": "docs/input/pulse.md:21-23",
+    "category": "functional",
+    "status": "active"
+  },
+  {
+    "id": "REQ-007",
+    "text": "B renders the same chart geometry into a pixel buffer (for example tiny-skia) and sends it as an image; A draws it with the GPU toolkit.",
+    "source": "docs/input/pulse.md:25-27",
+    "category": "constraint",
+    "status": "active"
+  },
+  {
+    "id": "REQ-008",
+    "text": "Both front ends show the same cards, the same collapse behaviour and the same palette.",
+    "source": "docs/input/pulse.md:25",
+    "category": "functional",
+    "status": "active"
+  },
+  {
+    "id": "REQ-009",
+    "text": "pulse ships as one binary with a mode flag or as two bin targets in one workspace; the plan decides.",
+    "source": "docs/input/pulse.md:27-28",
+    "category": "constraint",
+    "status": "active"
+  },
+  {
+    "id": "REQ-010",
+    "text": "The default view is a few cards (CPU, memory, disk, network; GPU, temperature, battery only if cheaply available), each with a soft area chart.",
+    "source": "docs/input/pulse.md:32-33",
+    "category": "functional",
+    "status": "active"
+  },
+  {
+    "id": "REQ-011",
+    "text": "The default look has no grid clutter, a restrained palette, and offers light and dark themes.",
+    "source": "docs/input/pulse.md:33",
+    "category": "functional",
+    "status": "active"
+  },
+  {
+    "id": "REQ-012",
+    "text": "Click or keyboard expands a card into detail (per-core CPU, per-disk, per-interface) and collapses it again.",
+    "source": "docs/input/pulse.md:34",
+    "category": "functional",
+    "status": "active"
+  },
+  {
+    "id": "REQ-013",
+    "text": "In the window front end the expand/collapse is animated; in the terminal front end it is cell-granular.",
+    "source": "docs/input/pulse.md:35",
+    "category": "functional",
+    "status": "active"
+  },
+  {
+    "id": "REQ-014",
+    "text": "The process view groups processes by systemd unit / cgroup; a group collapses to one row with summed CPU and memory and expands to its children.",
+    "source": "docs/input/pulse.md:36-38",
+    "category": "functional",
+    "status": "active"
+  },
+  {
+    "id": "REQ-015",
+    "text": "A flat sortable process list is also available, with search/filter.",
+    "source": "docs/input/pulse.md:38",
+    "category": "functional",
+    "status": "active"
+  },
+  {
+    "id": "REQ-016",
+    "text": "Kill and renice require a confirmation; signals only go to the user's own processes and are never sent silently.",
+    "source": "docs/input/pulse.md:38-39",
+    "category": "business-rule",
+    "status": "active"
+  },
+  {
+    "id": "REQ-017",
+    "text": "Sample at about 1 Hz and interpolate the drawing so it animates smoothly at the display refresh (A) or at <= 30 fps (B).",
+    "source": "docs/input/pulse.md:40-41",
+    "category": "non-functional",
+    "status": "active"
+  },
+  {
+    "id": "REQ-018",
+    "text": "pulse itself stays near 0-1% CPU when idle, renders only when something changes or animates (no busy redraw loop), and uses little memory.",
+    "source": "docs/input/pulse.md:41-42",
+    "category": "non-functional",
+    "status": "active"
+  },
+  {
+    "id": "REQ-019",
+    "text": "The core crate does sampling (procfs/sysinfo, cgroup v2, /sys for temperatures and disks, /proc/net or netlink for network) with a clean data model and history ring buffers.",
+    "source": "docs/input/pulse.md:43-44",
+    "category": "constraint",
+    "status": "active"
+  },
+  {
+    "id": "REQ-020",
+    "text": "The core crate also holds cgroup grouping, process actions, the fold/collapse state model and the theme, and does not know about any toolkit.",
+    "source": "docs/input/pulse.md:44-46",
+    "category": "constraint",
+    "status": "active"
+  },
+  {
+    "id": "REQ-021",
+    "text": "v1 targets Linux only; NixOS/Hyprland is the primary target, Wayland first, X11 fallback is whatever the toolkit gives.",
+    "source": "docs/input/pulse.md:47-48",
+    "category": "constraint",
+    "status": "active"
+  },
+  {
+    "id": "REQ-022",
+    "text": "The plan includes a Nix dev shell / flake note covering the vulkan and wayland libraries wgpu needs and the nix-ld / devShell requirements.",
+    "source": "docs/input/pulse.md:48-49",
+    "category": "constraint",
+    "status": "active"
+  },
+  {
+    "id": "REQ-023",
+    "text": "pulse is read-only by default, has no network access and no telemetry.",
+    "source": "docs/input/pulse.md:50",
+    "category": "non-functional",
+    "status": "active"
+  },
+  {
+    "id": "REQ-024",
+    "text": "v1 scope: core crate, render model, window front end, terminal front end with kitty graphics and sixel, cards, fold/collapse, cgroup-grouped and flat process views, search, kill/renice with confirmation, light and dark themes, Nix flake.",
+    "source": "docs/input/pulse.md:54-56",
+    "category": "functional",
+    "status": "active"
+  },
+  {
+    "id": "REQ-025",
+    "text": "Non-goals for v1: remote monitoring, plugins, Windows and macOS, a web UI, an alert/notification system, character-drawn graphs in the terminal front end.",
+    "source": "docs/input/pulse.md:60-61",
+    "category": "constraint",
+    "status": "active"
+  },
+  {
+    "id": "REQ-026",
+    "text": "Idle CPU of pulse itself is below about 1%, measurable, for both front ends.",
+    "source": "docs/input/pulse.md:65",
+    "category": "non-functional",
+    "status": "active"
+  },
+  {
+    "id": "REQ-027",
+    "text": "A: expand/collapse animates at 60 fps without frame drops on the user's machine.",
+    "source": "docs/input/pulse.md:66",
+    "category": "non-functional",
+    "status": "active"
+  },
+  {
+    "id": "REQ-028",
+    "text": "History graphs are correct against /proc numbers within a stated tolerance.",
+    "source": "docs/input/pulse.md:67",
+    "category": "non-functional",
+    "status": "active"
+  },
+  {
+    "id": "REQ-029",
+    "text": "cgroup grouping matches systemd-cgls / systemd-cgtop for the same moment.",
+    "source": "docs/input/pulse.md:68",
+    "category": "non-functional",
+    "status": "active"
+  },
+  {
+    "id": "REQ-030",
+    "text": "A screenshot-based visual check exists.",
+    "source": "docs/input/pulse.md:69",
+    "category": "non-functional",
+    "status": "active"
+  },
+  {
+    "id": "REQ-031",
+    "text": "B: the graph is pixels and works in kitty and in foot (via sixel); it redraws only changed regions or at <= 30 fps; idle CPU stays below about 1%.",
+    "source": "docs/input/pulse.md:70-71",
+    "category": "non-functional",
+    "status": "active"
+  },
+  {
+    "id": "REQ-032",
+    "text": "B behaves correctly when the terminal is resized and when stdout is not a tty; inside tmux either passthrough works or a clear message is shown.",
+    "source": "docs/input/pulse.md:71-72",
+    "category": "functional",
+    "status": "active"
+  },
+  {
+    "id": "REQ-033",
+    "text": "Terminal image support does not work over Termius or plain SSH from the phone; B must say so instead of printing garbage.",
+    "source": "docs/input/pulse.md:78-80",
+    "category": "constraint",
+    "status": "active"
+  },
+  {
+    "id": "REQ-034",
+    "text": "The Why slow card exists in both front ends, shared through pulse-core and toolkit-free pulse-scene; no toolkit types in core or scene.",
+    "source": "docs/input/why-slow.md:18-21",
+    "category": "functional",
+    "status": "active"
+  },
+  {
+    "id": "REQ-035",
+    "text": "Findings come from deterministic rules over read-only, unprivileged kernel and driver data; no root and no privileged helper, ever.",
+    "source": "docs/input/why-slow.md:18-21",
+    "category": "constraint",
+    "status": "active"
+  },
+  {
+    "id": "REQ-036",
+    "text": "Per-cgroup PSI (cpu, memory, io pressure, cgroup v2) names the cgroup or unit that causes stalls, reusing the existing unit model.",
+    "source": "docs/input/why-slow.md:29",
+    "category": "functional",
+    "status": "active"
+  },
+  {
+    "id": "REQ-037",
+    "text": "CPU findings use thermal_throttle counters, the cpufreq governor, boost state and scaling max against current frequency.",
+    "source": "docs/input/why-slow.md:30",
+    "category": "functional",
+    "status": "active"
+  },
+  {
+    "id": "REQ-038",
+    "text": "Interrupt findings use rates from /proc/interrupts and /proc/softirqs.",
+    "source": "docs/input/why-slow.md:31",
+    "category": "functional",
+    "status": "active"
+  },
+  {
+    "id": "REQ-039",
+    "text": "Memory findings use reclaim, swap and page-fault rates from /proc/vmstat.",
+    "source": "docs/input/why-slow.md:32",
+    "category": "functional",
+    "status": "active"
+  },
+  {
+    "id": "REQ-040",
+    "text": "Disk findings use queue depth and latency from /sys/block/*/stat and queue settings from /sys/block/*/queue.",
+    "source": "docs/input/why-slow.md:33",
+    "category": "functional",
+    "status": "active"
+  },
+  {
+    "id": "REQ-041",
+    "text": "GPU findings use busy and frequency under /sys/class/drm for i915, xe and amdgpu; NVIDIA is out unless readable without root.",
+    "source": "docs/input/why-slow.md:34",
+    "category": "functional",
+    "status": "active"
+  },
+  {
+    "id": "REQ-042",
+    "text": "Loaded drivers are listed as information from /proc/modules and /sys/module/*/version.",
+    "source": "docs/input/why-slow.md:35",
+    "category": "functional",
+    "status": "active"
+  },
+  {
+    "id": "REQ-043",
+    "text": "Every source has an unavailable path; a missing or unreadable source never breaks the card.",
+    "source": "docs/input/why-slow.md:36",
+    "category": "business-rule",
+    "status": "active"
+  },
+  {
+    "id": "REQ-044",
+    "text": "The rules engine is pure and fixture-tested like the existing samplers; fixtures use generic names only.",
+    "source": "docs/input/why-slow.md:37",
+    "category": "non-functional",
+    "status": "active"
+  },
+  {
+    "id": "REQ-045",
+    "text": "The result is a short ranked list of findings, each with severity, one plain sentence, evidence numbers and the unit, cgroup or process responsible when known.",
+    "source": "docs/input/why-slow.md:18-21",
+    "category": "functional",
+    "status": "active"
+  },
+  {
+    "id": "REQ-046",
+    "text": "Findings are stable: hysteresis, no flicker.",
+    "source": "docs/input/why-slow.md:38",
+    "category": "non-functional",
+    "status": "active"
+  },
+  {
+    "id": "REQ-047",
+    "text": "When nothing is wrong, the card says so as a calm, explicit result.",
+    "source": "docs/input/why-slow.md:18-21",
+    "category": "business-rule",
+    "status": "active"
+  },
+  {
+    "id": "REQ-048",
+    "text": "The diagnostic data is sampled only while the card is open; the 1.0 % idle limit with all cards folded still holds.",
+    "source": "docs/input/why-slow.md:39",
+    "category": "non-functional",
+    "status": "active"
+  },
+  {
+    "id": "REQ-049",
+    "text": "The cost with the card open is measured and recorded; if it cannot meet the limit, the plan proposes a documented exception.",
+    "source": "docs/input/why-slow.md:40",
+    "category": "non-functional",
+    "status": "active"
+  },
+  {
+    "id": "REQ-050",
+    "text": "pulse explain is a separate subcommand, off by default, never resident, never started by a front end.",
+    "source": "docs/input/why-slow.md:44",
+    "category": "functional",
+    "status": "active"
+  },
+  {
+    "id": "REQ-051",
+    "text": "The explain input is scrubbed: no host name, user name, path, command line or pid; unit names only as generic classes or removed.",
+    "source": "docs/input/why-slow.md:45-46",
+    "category": "business-rule",
+    "status": "active"
+  },
+  {
+    "id": "REQ-052",
+    "text": "The plan compares ways to run a local model (shell out to llama.cpp or ollama, link llama.cpp, other) and recommends one.",
+    "source": "docs/input/why-slow.md:47",
+    "category": "functional",
+    "status": "active"
+  },
+  {
+    "id": "REQ-053",
+    "text": "Explain is fully local: no network, no telemetry, no model download by pulse.",
+    "source": "docs/input/why-slow.md:49",
+    "category": "constraint",
+    "status": "active"
+  },
+  {
+    "id": "REQ-054",
+    "text": "The model file is set in a config file, never bundled and never committed.",
+    "source": "docs/input/why-slow.md:50",
+    "category": "business-rule",
+    "status": "active"
+  },
+  {
+    "id": "REQ-055",
+    "text": "Explain applies a timeout and a memory cap and defines how the child process is spawned and killed.",
+    "source": "docs/input/why-slow.md:51",
+    "category": "non-functional",
+    "status": "active"
+  },
+  {
+    "id": "REQ-056",
+    "text": "With no runtime or no model, explain prints a clear message and exits with a defined code, without crashing.",
+    "source": "docs/input/why-slow.md:52",
+    "category": "business-rule",
+    "status": "active"
+  },
+  {
+    "id": "REQ-057",
+    "text": "The prompt is a fixed template that says the rules findings are ground truth and the model only explains them.",
+    "source": "docs/input/why-slow.md:53",
+    "category": "business-rule",
+    "status": "active"
+  },
+  {
+    "id": "REQ-058",
+    "text": "An interactive explain run can show the exact prompt before it is sent.",
+    "source": "docs/input/why-slow.md:54",
+    "category": "functional",
+    "status": "active"
+  },
+  {
+    "id": "REQ-059",
+    "text": "Explain is tested without a model through a fake runtime script; an optional real-model smoke test is clearly marked.",
+    "source": "docs/input/why-slow.md:55",
+    "category": "functional",
+    "status": "active"
+  },
+  {
+    "id": "REQ-060",
+    "text": "Explain adds no idle CPU and does not touch the window or terminal idle path.",
+    "source": "docs/input/why-slow.md:44",
+    "category": "non-functional",
+    "status": "active"
+  },
+  {
+    "id": "REQ-061",
+    "text": "Non-goals: root-only data, remote monitoring, any network call, automatic model download, a resident AI daemon, cloud models, fixing the slowness.",
+    "source": "docs/input/why-slow.md:66-70",
+    "category": "constraint",
+    "status": "active"
+  },
+  {
+    "id": "REQ-062",
+    "text": "No claim is made that the model's text is accurate; the rules are the source of truth.",
+    "source": "docs/input/why-slow.md:69",
+    "category": "constraint",
+    "status": "active"
+  },
+  {
+    "id": "REQ-063",
+    "text": "Acceptance: a rules fixture per finding type, and tests for the unavailable-file paths.",
+    "source": "docs/input/why-slow.md:74",
+    "category": "functional",
+    "status": "active"
+  },
+  {
+    "id": "REQ-064",
+    "text": "Acceptance: both front ends show the card, with a parity test.",
+    "source": "docs/input/why-slow.md:75",
+    "category": "functional",
+    "status": "active"
+  },
+  {
+    "id": "REQ-065",
+    "text": "Acceptance: scrubber tests prove no forbidden field reaches the prompt, including a property-style test with hostile unit names and paths.",
+    "source": "docs/input/why-slow.md:76-77",
+    "category": "functional",
+    "status": "active"
+  },
+  {
+    "id": "REQ-066",
+    "text": "Acceptance: idle-budget measurement tasks exist for the card-open cost.",
+    "source": "docs/input/why-slow.md:79",
+    "category": "non-functional",
+    "status": "active"
+  },
+  {
+    "id": "REQ-067",
+    "text": "Acceptance: README and ADR entries describe the card, explain and any idle exception.",
+    "source": "docs/input/why-slow.md:80",
+    "category": "functional",
+    "status": "active"
+  },
+  {
+    "id": "REQ-068",
+    "text": "Contracts CT-001 to CT-005 stay Frozen; any change is proposed in the plan and waits for the user.",
+    "source": "docs/input/why-slow.md:64",
+    "category": "constraint",
+    "status": "active"
+  },
+  {
+    "id": "REQ-069",
+    "text": "Files stay at 200 lines or fewer, tests come first, and no new dependency is added without written justification.",
+    "source": "docs/input/why-slow.md:62",
+    "category": "constraint",
+    "status": "active"
+  },
+  {
+    "id": "REQ-070",
+    "text": "The repository is public: fixtures and docs hold no real host names, user names, UUIDs, pids, unit names or home paths.",
+    "source": "docs/input/why-slow.md:63",
+    "category": "constraint",
+    "status": "active"
+  }
+]

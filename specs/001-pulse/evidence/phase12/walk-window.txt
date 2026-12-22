@@ -1,0 +1,22 @@
+host: load average: 3.50, 4.21, 4.12  cpu-pressure: avg10=2.44 avg60=2.78 avg300=3.52
+driver rc=0
+PASS renice: nice 10 -> 15 (expected 15)
+PASS terminate: pid <pid> is gone
+PASS the reniced process is still alive (Esc cancelled the first dialog, only Renice ran)
+PASS a group row folds from the keyboard: the shot after Return differs from the one before
+PASS state file written by the quit
+--- ui.toml after run 1
+version = 1
+theme = "light"
+expanded = ["processes"]
+folded_units = ["/init.scope", "/system.slice", "/user.slice"]
+proc_mode = "flat"
+sort = "cpu"
+sort_desc = true
+units_seeded = true
+PASS only the state file was written under the state dir
+- restart
+PASS restart left the same saved state
+PASS restart screenshot exists
+rc=0
+# screenshots of this run: screenshot removed from the public repo: it showed a real session

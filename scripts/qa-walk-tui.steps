@@ -1,0 +1,65 @@
+wait 7
+keys -k Tab
+wait 1
+shot @OUT@-1-focus-ring.png
+keys -k Return
+wait 2
+shot @OUT@-2-card-expanded.png
+keys -k Return
+wait 1
+keys -k slash
+wait 1
+keys sleep -k space 7771
+keys -k Return
+wait 1
+keys -k Down -k Down -k Down -k Down -k Down -k Down
+wait 2
+shot @OUT@-3-row-picked.png
+keys r
+wait 2
+shot @OUT@-4-renice-confirm.png
+keys -k Escape
+wait 1
+keys r
+wait 1
+keys -k Tab
+keys -k Return
+wait 2
+shot @OUT@-5-renice-result.png
+keys -k Escape
+wait 1
+keys -k slash
+wait 1
+keys sleep -k space 7772
+keys -k Return
+wait 1
+keys -k Up -k Down
+wait 1
+shot @OUT@-5b-second-pick.png
+keys x
+wait 1
+keys -k Tab
+keys -k Return
+wait 2
+shot @OUT@-6-terminate-result.png
+keys -k Escape
+wait 1
+keys -k slash
+wait 1
+keys -k Escape
+# Three Downs reach the last group, init.scope (pid 1 only), so the shot shows no unit of the host.
+keys -k Down -k Down -k Down
+keys -k Return
+wait 1
+shot @OUT@-6b-group-unfolded.png
+keys -k Return
+wait 1
+keys t
+wait 1
+keys -k Tab
+keys -k Tab
+keys -k Return
+wait 2
+shot @OUT@-7-light-theme-memory-open.png
+keys q
+wait 2

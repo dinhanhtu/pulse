@@ -1,0 +1,6 @@
+host: load average: 7.63, 8.50, 10.06  cpu-pressure: some avg10=2.87 avg60=4.62 avg300=6.70 total=16737112422
+pulse: debug backend name=x11
+pulse: debug frames drawn=38 measured=31 p50_ms=14.3 p99_ms=91.8 max_ms=91.8 dropped=7
+exit code: 0
+PASS: backend=x11, frames reported, exit 0
+rc=0

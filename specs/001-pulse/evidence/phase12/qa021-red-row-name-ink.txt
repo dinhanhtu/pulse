@@ -1,0 +1,8 @@
+test procs::tests_ink::row_names_use_the_text_colour_of_the_theme_in_both_themes ... FAILED
+--
+thread 'procs::tests_ink::row_names_use_the_text_colour_of_the_theme_in_both_themes' (<tid>) panicked at crates/pulse-gui/src/procs/tests_ink.rs:35:13:
+assertion `left == right` failed: Dark: nginx-worker  3
+  left: #FF_FF_FF_FF
+ right: #E6_E9_EE_FF
+--
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 119 filtered out; finished in 0.13s

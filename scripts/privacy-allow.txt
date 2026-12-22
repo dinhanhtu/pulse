@@ -1,0 +1,63 @@
+# Paths pulse may open, for scripts/privacy-check.sh. A trailing / is a directory prefix, anything else is an exact path; * matches one path segment.
+# Anything not listed fails the run. Every entry says why pulse (or the GPU stack inside it) needs it.
+
+[read]
+# its own inputs: the state file and the system's sampled files
+/tmp/pulse-privacy.*/state/pulse/ui.toml
+# explain mode: its config, opened read-only
+/tmp/pulse-privacy.*/config/pulse/explain.toml
+/proc
+/proc/.
+/proc/stat
+/proc/meminfo
+/proc/loadavg
+/proc/uptime
+/proc/diskstats
+/proc/net/dev
+/proc/pressure/
+/proc/self/mountinfo
+/proc/self/maps
+/proc/sys/dev/i915/perf_stream_paranoid
+/proc/*/stat
+/proc/*/statm
+/proc/*/status
+/proc/*/cmdline
+/proc/*/comm
+/proc/*/cgroup
+# the why-slow card: pressure, interrupts, writeback, per-process IO, and driver names and versions (read once on open)
+/proc/vmstat
+/proc/softirqs
+/proc/interrupts
+/proc/*/io
+/sys/block/
+/proc/modules
+/sys/module/
+/proc/*/task/
+/sys/class/hwmon/
+/sys/class/power_supply/
+/sys/class/drm/
+/sys/class/thermal/
+/sys/devices/
+/sys/fs/cgroup/
+/sys/fs/btrfs/
+/sys/dev/char/
+/etc/passwd
+# explain: the runtime's stdin is /dev/null
+/dev/null
+# the dynamic loader and libraries
+/nix/store/
+# the GPU stack (Vulkan loader manifests and drivers, Mesa); nothing here is user data
+/dev/tty
+/dev/dri
+/dev/dri/
+/run/opengl-driver/
+/run/current-system/sw/share/vulkan/
+/home/*/.local/share/vulkan/
+/etc/vulkan/
+/usr/share/vulkan/
+
+[write-device]
+# opened read-write for GPU buffers; device nodes, never created
+/dev/dri/
+/dev/udmabuf
+/dev/kgsl-3d0

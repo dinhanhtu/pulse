@@ -1,0 +1,75 @@
+wait 8
+keys -k Tab
+wait 1
+shot @OUT@-1-focus-ring.png
+keys -k Return
+wait 2
+shot @OUT@-2-card-expanded.png
+keys -k Return
+wait 1
+# FR-014: a process group folds from the keyboard. / opens the panel, Return leaves the search
+# box, Down lands on the first group row (folded by the first-run seed) and two more reach the last
+# one, init.scope, which holds only pid 1 so the opened shot shows no unit of the host. Return
+# opens it and Return folds it again.
+keys -k slash
+# The panel's first table arrives up to a refresh after it opens; a Down before it has no rows to walk.
+wait 3
+keys -k Return
+wait 1
+keys -k Down -k Down -k Down
+wait 2
+shot @OUT@-2a-group-row-focused.png
+keys -k Return
+wait 2
+shot @OUT@-2b-group-opened-by-return.png
+keys -k Return
+wait 2
+shot @OUT@-2c-group-folded-by-return.png
+# Left on a group that is already folded goes to the card: the panel closes and its keyboard row
+# is forgotten, so the search below starts from the top as it would on a fresh start.
+keys -k Left
+wait 2
+shot @OUT@-2d-left-on-a-folded-group-closes-the-panel.png
+keys -k slash
+wait 1
+keys sleep -k space 7771
+keys -k Return
+wait 3
+# The search opens every unit on the way to the match; the next line is one Down per unit and one for
+# the process row itself, worked out from the cgroup of the walk's own sleep.
+keys @DOWNS@
+wait 2
+shot @OUT@-3-row-picked.png
+keys r
+wait 2
+shot @OUT@-4-renice-confirm.png
+keys -k Escape
+wait 1
+keys r
+wait 1
+keys -k Tab
+keys -k Return
+wait 2
+shot @OUT@-5-renice-result.png
+keys -k slash
+wait 1
+keys -k BackSpace -k BackSpace -k BackSpace -k BackSpace 7772
+keys -k Return
+wait 1
+# No Down: the keyboard row keeps its line when its process goes, and the process that now sits on
+# the line (the second sleep) is the pick.
+keys x
+wait 1
+keys -k Tab
+keys -k Return
+wait 2
+shot @OUT@-6-terminate-result.png
+keys t
+wait 1
+keys -k Tab
+keys -k Tab
+keys -k Return
+wait 2
+shot @OUT@-7-light-theme-flat-by-tab-return.png
+keys q
+wait 2

@@ -1,0 +1,6 @@
+                    CPU0       CPU1
+          HI:          0          0
+       TIMER:      70000      80000
+      NET_TX:          1          0
+      NET_RX:       5000       6000
+       BLOCK:         50         60

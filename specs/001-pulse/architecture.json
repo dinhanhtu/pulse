@@ -1,0 +1,41 @@
+{
+  "name": "pulse",
+  "proj": "PLS", "feat": "MON", "scope": "feature", "generated": "2026-12-21",
+  "notes": { "C3": "pulse-core components: all toolkit-free (CA-1)." },
+  "elements": [
+    { "id": "user", "type": "person", "name": "Desktop user", "desc": "Watches system load; folds cards; optionally kills or renices own processes." },
+    { "id": "pulse", "type": "system", "name": "pulse", "desc": "Calm system monitor: window (A) and terminal (B) front ends over one core and one render model." },
+    { "id": "kernel", "type": "external", "name": "Linux kernel", "desc": "procfs, sysfs, cgroup v2 filesystem; pidfd, setpriority syscalls." },
+    { "id": "compositor", "type": "external", "name": "Wayland compositor", "desc": "Hyprland (X11 fallback via winit); GPU through Vulkan." },
+    { "id": "terminal", "type": "external", "name": "Terminal emulator", "desc": "kitty, ghostty, wezterm (kitty graphics), foot (sixel); optionally inside tmux." },
+    { "id": "bin", "type": "container", "name": "pulse (bin)", "tech": "Rust, clap", "parent": "pulse", "desc": "CLI, mode dispatch, exit codes (CT-004).", "evidence": "crates/pulse/src/main.rs" },
+    { "id": "gui", "type": "container", "name": "pulse-gui", "tech": "Rust, egui/eframe 0.38, wgpu", "parent": "pulse", "desc": "Front end A: AA mesh charts, animated fold, reactive repaint.", "evidence": "crates/pulse-gui/src/app.rs" },
+    { "id": "tui", "type": "container", "name": "pulse-tui", "tech": "Rust, ratatui, crossterm, tiny-skia, icy_sixel", "parent": "pulse", "desc": "Front end B: text cells plus pixel chart images (kitty / sixel).", "evidence": "crates/pulse-tui/src/app.rs" },
+    { "id": "scene", "type": "container", "name": "pulse-scene", "tech": "Rust (no toolkit)", "parent": "pulse", "desc": "Shared render model: cards, formatting, chart geometry, scale easing (CT-002).", "evidence": "crates/pulse-scene/src/lib.rs" },
+    { "id": "core", "type": "container", "name": "pulse-core", "tech": "Rust, rustix", "parent": "pulse", "desc": "Sampler, history, cgroup tree, actions, fold state, theme, state file (CT-001, CT-003).", "evidence": "crates/pulse-core/src/lib.rs" },
+    { "id": "state", "type": "db", "name": "ui.toml", "tech": "TOML in $XDG_STATE_HOME/pulse", "parent": "pulse", "desc": "Theme, expanded cards, folded units; the only file pulse writes." },
+    { "id": "sampler", "type": "component", "name": "Sampler", "tech": "sampler/*.rs", "parent": "core", "desc": "cpu, mem, disk, net, sensors, battery, gpu parsers; visible-set subscription.", "evidence": "crates/pulse-core/src/sampler/mod.rs" },
+    { "id": "procs", "type": "component", "name": "Process scanner + cgroup tree", "tech": "procs/*.rs", "parent": "core", "desc": "/proc/pid scan, static cache, unit tree, totals from cpu.stat and memory.current.", "evidence": "crates/pulse-core/src/procs/mod.rs" },
+    { "id": "history", "type": "component", "name": "History rings", "tech": "history.rs", "parent": "core", "desc": "Fixed-capacity Series per metric, gaps as None.", "evidence": "crates/pulse-core/src/history.rs" },
+    { "id": "actions", "type": "component", "name": "Actions", "tech": "actions.rs", "parent": "core", "desc": "request -> Pending -> confirm; pidfd, identity check, own processes only.", "evidence": "crates/pulse-core/src/actions.rs" },
+    { "id": "foldtheme", "type": "component", "name": "Fold, theme, state", "tech": "fold.rs theme.rs state.rs", "parent": "core", "desc": "Plain-data FoldState, palette tokens, atomic ui.toml read/write.", "evidence": "crates/pulse-core/src/fold.rs" }
+  ],
+  "relationships": [
+    { "from": "user", "to": "pulse", "desc": "Views, folds, searches, confirms actions", "protocol": "window / terminal" },
+    { "from": "pulse", "to": "kernel", "desc": "Reads counters; signals own processes", "protocol": "procfs, sysfs, syscalls" },
+    { "from": "pulse", "to": "compositor", "desc": "Window surface, input", "protocol": "Wayland, Vulkan" },
+    { "from": "pulse", "to": "terminal", "desc": "Text plus chart images", "protocol": "escape codes: kitty graphics, sixel" },
+    { "from": "bin", "to": "gui", "desc": "pulse (window mode)", "protocol": "Rust call" },
+    { "from": "bin", "to": "tui", "desc": "pulse tui", "protocol": "Rust call" },
+    { "from": "gui", "to": "scene", "desc": "Reads CardModel and ChartGeometry", "protocol": "CT-002" },
+    { "from": "tui", "to": "scene", "desc": "Reads CardModel and ChartGeometry", "protocol": "CT-002" },
+    { "from": "scene", "to": "core", "desc": "Reads Snapshot, History, FoldState, Palette", "protocol": "CT-001" },
+    { "from": "gui", "to": "core", "desc": "Starts sampler; fold ops; actions", "protocol": "CT-001, CT-003" },
+    { "from": "tui", "to": "core", "desc": "Samples on its 1 Hz deadline; fold ops; actions", "protocol": "CT-001, CT-003" },
+    { "from": "core", "to": "state", "desc": "Reads and atomically writes", "protocol": "file" },
+    { "from": "sampler", "to": "history", "desc": "Pushes each sample", "protocol": "Rust call" },
+    { "from": "procs", "to": "history", "desc": "Group series (visible only)", "protocol": "Rust call" },
+    { "from": "actions", "to": "procs", "desc": "Verifies target identity", "protocol": "Rust call" },
+    { "from": "sampler", "to": "foldtheme", "desc": "Visible set derives from fold state", "protocol": "Rust call" }
+  ]
+}

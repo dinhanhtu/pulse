@@ -1,0 +1,35 @@
+[package]
+name = "pulse"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[features]
+default = ["gui", "tui"]
+gui = ["dep:pulse-gui"]
+tui = ["dep:pulse-tui"]
+# `pulse explain` (feature 002): off by default so the default build compiles none of it.
+explain = ["dep:pulse-explain"]
+
+[dependencies]
+pulse-core.workspace = true
+pulse-scene.workspace = true
+pulse-gui = { workspace = true, optional = true }
+pulse-tui = { workspace = true, optional = true }
+pulse-explain = { workspace = true, optional = true }
+# The command line is the only place that parses arguments (CT-004). No default features: no colour,
+# no suggestions, no env or wrap support; derive, help, usage and error text are all it needs.
+clap = { version = "4.5", default-features = false, features = ["std", "derive", "help", "usage", "error-context"] }
+
+[dev-dependencies]
+# Only the parity test (QA-012) drives both front ends on one fixture.
+eframe.workspace = true
+ratatui.workspace = true
+crossterm.workspace = true
+# The live tui test (tui_live.rs) is the terminal: it needs a pty to run the binary on.
+rustix = { version = "1", default-features = false, features = ["std", "event", "pty", "fs", "stdio", "termios"] }
+
+[lints]
+workspace = true

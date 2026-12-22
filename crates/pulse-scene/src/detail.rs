@@ -1,0 +1,112 @@
+//! Rows shown inside an expanded card: per core, per filesystem and device, per interface,
+//! per sensor. Built only for expanded cards.
+
+use pulse_core::{History, SeriesId, Snapshot};
+
+use crate::format::{bytes, percent, rate, temp};
+use crate::model::{ChartSpec, DetailRow, ScaleMode};
+
+pub(crate) fn percent_chart(hist: &History, id: SeriesId) -> Option<ChartSpec> {
+    chart(hist, id, ScaleMode::Fixed(0.0..100.0))
+}
+
+pub(crate) fn rate_chart(hist: &History, id: SeriesId) -> Option<ChartSpec> {
+    chart(hist, id, ScaleMode::AutoRate)
+}
+
+/// A series that has never held a value has nothing to draw.
+fn chart(hist: &History, series: SeriesId, scale: ScaleMode) -> Option<ChartSpec> {
+    hist.series(&series)
+        .has_value()
+        .then_some(ChartSpec { series, scale })
+}
+
+fn row(label: impl Into<String>, value: String, chart: Option<ChartSpec>) -> DetailRow {
+    DetailRow {
+        label: label.into(),
+        value,
+        chart,
+        tone: None,
+    }
+}
+
+pub(crate) fn cpu(s: &Snapshot, h: &History) -> Vec<DetailRow> {
+    let freq =
+        |khz: Option<u32>| khz.map_or(String::new(), |k| format!("  {:.1} GHz", k as f32 / 1e6));
+    s.cpu
+        .per_core
+        .iter()
+        .enumerate()
+        .map(|(i, c)| {
+            let value = format!("{}{}", percent(c.pct), freq(c.freq_khz));
+            row(
+                format!("Core {i}"),
+                value,
+                percent_chart(h, SeriesId::CpuCore(i as u16)),
+            )
+        })
+        .collect()
+}
+
+pub(crate) fn memory(s: &Snapshot, h: &History) -> Vec<DetailRow> {
+    let m = &s.mem;
+    let mut rows = vec![
+        row("Available", bytes(m.available), None),
+        row("Cached", bytes(m.cached), None),
+        row("Buffers", bytes(m.buffers), None),
+    ];
+    if m.swap_total > 0 {
+        let v = format!("{} of {}", bytes(m.swap_used), bytes(m.swap_total));
+        rows.push(row("Swap", v, percent_chart(h, SeriesId::SwapUsed)));
+    }
+    rows
+}
+
+pub(crate) fn disk(s: &Snapshot, h: &History) -> Vec<DetailRow> {
+    let fs = s.fs.iter().map(|f| {
+        let pct = if f.total > 0 {
+            f.used as f32 * 100.0 / f.total as f32
+        } else {
+            0.0
+        };
+        let v = format!("{} of {} ({})", bytes(f.used), bytes(f.total), percent(pct));
+        row(f.mount.clone(), v, None)
+    });
+    let devs = s.disks.iter().map(|d| {
+        let v = format!("read {}  write {}", rate(d.read_bps), rate(d.write_bps));
+        row(
+            d.dev.clone(),
+            v,
+            rate_chart(h, SeriesId::DiskRead(d.dev.clone())),
+        )
+    });
+    fs.chain(devs).collect()
+}
+
+pub(crate) fn network(s: &Snapshot, h: &History) -> Vec<DetailRow> {
+    s.nets
+        .iter()
+        .map(|n| {
+            let label = if n.up {
+                n.iface.clone()
+            } else {
+                format!("{} (down)", n.iface)
+            };
+            let v = format!("\u{2193} {}  \u{2191} {}", rate(n.rx_bps), rate(n.tx_bps));
+            row(label, v, rate_chart(h, SeriesId::NetRx(n.iface.clone())))
+        })
+        .collect()
+}
+
+pub(crate) fn temperature(s: &Snapshot, h: &History) -> Vec<DetailRow> {
+    s.temps
+        .iter()
+        .map(|t| {
+            row(
+                t.label.clone(),
+                temp(t.celsius),
+                percent_chart(h, SeriesId::Temp(t.label.clone())),
+            )
+        })
+        .collect()
+}

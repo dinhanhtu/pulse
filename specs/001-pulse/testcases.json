@@ -1,0 +1,626 @@
+[
+  {
+    "ID": "TC-001",
+    "Scenario": "US1 overview",
+    "Testcase description": "Overview in the window shows the four default cards with live values",
+    "Priority": "P1",
+    "Pre-condition": "pulse window running on a host with network and disk",
+    "Test steps": "1. Start pulse\n2. look at the first screen\n3. wait 3 samples",
+    "Expected result": "CPU, memory, disk and network cards with current values and a soft area chart each; no grid or axis ticks; temperature/battery/GPU cards only where the host exposes the data",
+    "Actual result": "",
+    "Status": "Not Run",
+    "Tester": "",
+    "Notes": "Covers US1, PLS-MON-FR-013, PLS-MON-FR-010, PLS-MON-FR-002, PLS-MON-FR-017",
+    "Tags": [
+      "@smoke"
+    ]
+  },
+  {
+    "ID": "TC-002",
+    "Scenario": "US1 overview",
+    "Testcase description": "Absent sensors/GPU/battery produce no empty card",
+    "Priority": "P1",
+    "Pre-condition": "Fixture root without battery, hwmon or GPU counter",
+    "Test steps": "1. Run the sampler on the fixture\n2. Build the card list",
+    "Expected result": "No Temperature, Battery or GPU card; no error text; remaining cards unaffected",
+    "Actual result": "",
+    "Status": "Not Run",
+    "Tester": "",
+    "Notes": "Covers EC1, PLS-MON-FR-002, PLS-MON-FR-013",
+    "Tags": [
+      "@boundary"
+    ]
+  },
+  {
+    "ID": "TC-003",
+    "Scenario": "Core sampling",
+    "Testcase description": "CPU and memory values match /proc on a known fixture",
+    "Priority": "P1",
+    "Pre-condition": "Two fixture /proc/stat captures 1.000 s apart with known tick deltas",
+    "Test steps": "1. Feed both captures to the sampler\n2. Read snapshot.cpu and mem",
+    "Expected result": "Total and per-core percentages equal the hand-computed values within 0.1 point; memory fields equal /proc/meminfo",
+    "Actual result": "",
+    "Status": "Not Run",
+    "Tester": "",
+    "Notes": "Covers PLS-MON-FR-001, PLS-MON-FR-005",
+    "Tags": [
+      "@critical"
+    ]
+  },
+  {
+    "ID": "TC-004",
+    "Scenario": "Core sampling",
+    "Testcase description": "Rates use measured elapsed time and survive counter resets",
+    "Priority": "P1",
+    "Pre-condition": "Fixture /proc/net/dev and diskstats pairs, one with a reset counter, the two reads stamped 1.3 s apart by an injected clock",
+    "Test steps": "1. Sample the pair\n2. Inspect rates",
+    "Expected result": "Rates equal delta/1.3 (the interval between the two reads, not the cycle interval; a scripted clock that delays one read changes only that counter's divisor); the reset sample yields no value for that field and no negative or spike value",
+    "Actual result": "",
+    "Status": "Not Run",
+    "Tester": "",
+    "Notes": "Covers EC2, PLS-MON-FR-001, PLS-MON-FR-005",
+    "Tags": [
+      "@boundary"
+    ]
+  },
+  {
+    "ID": "TC-005",
+    "Scenario": "Core sampling",
+    "Testcase description": "Disk usage counts a multi-device btrfs filesystem once",
+    "Priority": "P2",
+    "Pre-condition": "Fixture mountinfo with two mounts of one fs uuid",
+    "Test steps": "1. Sample filesystems",
+    "Expected result": "One entry per filesystem uuid with the correct total/used",
+    "Actual result": "",
+    "Status": "Not Run",
+    "Tester": "",
+    "Notes": "Covers PLS-MON-FR-001",
+    "Tags": [
+      "@boundary"
+    ]
+  },
+  {
+    "ID": "TC-006",
+    "Scenario": "Core sampling",
+    "Testcase description": "Temperature and battery are read when present",
+    "Priority": "P3",
+    "Pre-condition": "Fixture sysfs with hwmon and BAT0",
+    "Test steps": "1. Sample\n2. Read snapshot",
+    "Expected result": "Temperature labels and battery percent/charging state match the fixture files",
+    "Actual result": "",
+    "Status": "Not Run",
+    "Tester": "",
+    "Notes": "Covers PLS-MON-FR-002",
+    "Tags": [
+      "@smoke"
+    ]
+  },
+  {
+    "ID": "TC-007",
+    "Scenario": "History",
+    "Testcase description": "History ring keeps the newest N samples and exposes gaps",
+    "Priority": "P1",
+    "Pre-condition": "History cap 300",
+    "Test steps": "1. Push 305 samples\n2. Push a suspended-gap sample\n3. Read the series",
+    "Expected result": "Length 300, oldest 5 dropped, the gap is a None entry and splits the chart outline; memory does not grow",
+    "Actual result": "",
+    "Status": "Not Run",
+    "Tester": "",
+    "Notes": "Covers PLS-MON-FR-003, EC6",
+    "Tags": [
+      "@boundary"
+    ]
+  },
+  {
+    "ID": "TC-008",
+    "Scenario": "History",
+    "Testcase description": "Live history matches an independent reading under scripted load",
+    "Priority": "P1",
+    "Pre-condition": "pulse running; one core pinned with yes for 30 s",
+    "Test steps": "1. Run the load\n2. Compare CPU history to an independent /proc/stat reading",
+    "Expected result": "Per-core and total history agree within 2 percentage points",
+    "Actual result": "",
+    "Status": "Not Run",
+    "Tester": "",
+    "Notes": "Covers PLS-MON-FR-003, PLS-MON-FR-001, US1",
+    "Tags": [
+      "@critical"
+    ]
+  },
+  {
+    "ID": "TC-009",
+    "Scenario": "Lazy sampling",
+    "Testcase description": "Hidden sections are not sampled",
+    "Priority": "P1",
+    "Pre-condition": "Sampler with VisibleSet processes=false",
+    "Test steps": "1. Run 10 cycles under strace -c or a counting fixture\n2. Then enable processes\n3. Run 5 more cycles at the 1 s interval with a scripted clock\n4. Set interval 2.5 s and run 3 cycles",
+    "Expected result": "No /proc/<pid> opens while hidden; the scan starts on the next cycle after processes=true; with the panel open the scans fall on t = 0, 2, 4 s and not on 1, 3 s, the cycles between them repeat the same table (same Arc) while the cheap history gains a point every cycle; at an interval of 2.5 s every cycle scans (CT-001 1.4)",
+    "Actual result": "",
+    "Status": "Not Run",
+    "Tester": "",
+    "Notes": "Covers PLS-MON-FR-004, US7",
+    "Tags": [
+      "@critical"
+    ]
+  },
+  {
+    "ID": "TC-010",
+    "Scenario": "Core API",
+    "Testcase description": "A front end receives snapshots without polling",
+    "Priority": "P1",
+    "Pre-condition": "Background sampler with a wake callback",
+    "Test steps": "1. Spawn\n2. Count callbacks over 5 s\n3. Call sample() synchronously in a second instance",
+    "Expected result": "Callback fires once per interval; sample() returns a fresh immutable snapshot each call",
+    "Actual result": "",
+    "Status": "Not Run",
+    "Tester": "",
+    "Notes": "Covers PLS-MON-FR-005",
+    "Tags": [
+      "@smoke"
+    ]
+  },
+  {
+    "ID": "TC-011",
+    "Scenario": "Fold state",
+    "Testcase description": "Fold operations behave identically for both front ends",
+    "Priority": "P1",
+    "Pre-condition": "FoldState defaults",
+    "Test steps": "1. Toggle card, toggle unit, set sort, set filter, toggle theme\n2. Serialise and reload",
+    "Expected result": "State equals the expected values; filter is not persisted; defaults are all folded, grouped, CPU desc, dark",
+    "Actual result": "",
+    "Status": "Not Run",
+    "Tester": "",
+    "Notes": "Covers PLS-MON-FR-008, PLS-MON-FR-037",
+    "Tags": [
+      "@critical"
+    ]
+  },
+  {
+    "ID": "TC-012",
+    "Scenario": "US2 fold",
+    "Testcase description": "Expand and collapse by click and keyboard with animation",
+    "Priority": "P1",
+    "Pre-condition": "Window with all cards folded",
+    "Test steps": "1. Click CPU card\n2. Press Enter on focused memory card\n3. Collapse again",
+    "Expected result": "Cards expand to show per-core/split detail and collapse back; focus ring visible; motion eased over about 300 ms; with --reduce-motion instant",
+    "Actual result": "Keyboard-only walk of the window (walk-window.txt, 8 PASS): focus ring, Return expand/collapse, / search, Down/Up move a visible ring over the rows, Return opens and folds a process GROUP row and Left closes the panel from the folded group (shots 2a-2d), pick a process row, r/x confirm dialogs, t theme, q. Two bugs found and fixed test-first: rows could not be picked by keyboard; row names were white on the light theme. Contrast: scripts/contrast-table.sh, every token meets 4.5 (text) / 3.0 (marks) in both themes. A process GROUP row folds from the keyboard in the window with the keys and shared code of B (parity_keys test).",
+    "Status": "Pass",
+    "Tester": "agent (headless cage, 2026-12-22)",
+    "Notes": "Covers US2, PLS-MON-FR-014, PLS-MON-FR-015",
+    "Tags": [
+      "@smoke"
+    ]
+  },
+  {
+    "ID": "TC-013",
+    "Scenario": "US2 fold",
+    "Testcase description": "Expand/collapse holds the display refresh rate",
+    "Priority": "P1",
+    "Pre-condition": "User session on the target display; frame_stats enabled",
+    "Test steps": "1. Run 20 scripted toggles\n2. Read p99 frame time and dropped frames",
+    "Expected result": "No dropped frames at 60 Hz (p99 below 16.7 ms); measured values recorded",
+    "Actual result": "",
+    "Status": "Not Run",
+    "Tester": "",
+    "Notes": "Covers US2, PLS-MON-FR-015, PLS-MON-FR-016, EC9",
+    "Tags": [
+      "@critical"
+    ]
+  },
+  {
+    "ID": "TC-014",
+    "Scenario": "US7 idle",
+    "Testcase description": "Idle CPU of the window stays below 1 percent",
+    "Priority": "P1",
+    "Pre-condition": "pulse window visible, all cards folded (the open Processes panel is an accepted exception, ADR-007), no input",
+    "Test steps": "1. Run scripts/idle-cpu.sh for 60 s",
+    "Expected result": "utime+stime delta over 60 s is below 1.0% of one core; no repaint between samples other than animation",
+    "Actual result": "",
+    "Status": "Not Run",
+    "Tester": "",
+    "Notes": "Covers US7, PLS-MON-FR-016, PLS-MON-FR-004",
+    "Tags": [
+      "@critical"
+    ]
+  },
+  {
+    "ID": "TC-015",
+    "Scenario": "US7 idle",
+    "Testcase description": "Hidden or minimised window stops rendering",
+    "Priority": "P2",
+    "Pre-condition": "Window running",
+    "Test steps": "1. Minimise or cover the window for 30 s\n2. Measure CPU",
+    "Expected result": "CPU near 0 and no frames rendered while hidden",
+    "Actual result": "",
+    "Status": "Not Run",
+    "Tester": "",
+    "Notes": "Covers PLS-MON-FR-016, US7",
+    "Tags": [
+      "@boundary"
+    ]
+  },
+  {
+    "ID": "TC-016",
+    "Scenario": "Platform",
+    "Testcase description": "Wayland native start with X11 fallback",
+    "Priority": "P2",
+    "Pre-condition": "Hyprland session; an X11-only session if available",
+    "Test steps": "1. Start pulse under each\n2. Check the backend in --debug output",
+    "Expected result": "Window opens on Wayland natively; on X11 through winit; failure to open exits 4 with a message",
+    "Actual result": "--debug prints 'pulse: debug <event> key=value' lines. Window: backend name=wayland|x11 and frames drawn= measured= p50_ms= p99_ms= max_ms= dropped= at exit (be022-debug-window-*.txt); tui: detect result=ok|refused and frames placed= (pty tests crates/pulse/tests/debug_format.rs). Frame figures are start-up frames on a loaded host, not SC-003.",
+    "Status": "Pass",
+    "Tester": "agent (headless cage, 2026-12-22)",
+    "Notes": "Covers PLS-MON-FR-017",
+    "Tags": [
+      "@smoke"
+    ]
+  },
+  {
+    "ID": "TC-017",
+    "Scenario": "US3 groups",
+    "Testcase description": "Process groups match systemd-cgls membership",
+    "Priority": "P1",
+    "Pre-condition": "Live host and the fixture cgroup tree",
+    "Test steps": "1. Run scripts/cgtop-compare.sh\n2. Compare the fixture tree golden",
+    "Expected result": "Unit set and member pids equal systemd-cgls --no-pager; group CPU within 2 percentage points + 1% of its value of the same-instant kernel cpu.stat counters (live_units test); the systemd-cgtop -b -n 2 comparison with the same tolerance is a manual QA task on a quiet host",
+    "Actual result": "",
+    "Status": "Not Run",
+    "Tester": "",
+    "Notes": "Covers US3, PLS-MON-FR-006, PLS-MON-FR-018",
+    "Tags": [
+      "@critical"
+    ]
+  },
+  {
+    "ID": "TC-018",
+    "Scenario": "US3 groups",
+    "Testcase description": "Cgroup v1 or missing controllers degrade to per-process sums",
+    "Priority": "P2",
+    "Pre-condition": "Fixture without cpu/memory controller files and a v1 layout",
+    "Test steps": "1. Build the tree",
+    "Expected result": "Group totals equal the sum of member values; a v1 host shows the flat list with an explanatory line",
+    "Actual result": "",
+    "Status": "Not Run",
+    "Tester": "",
+    "Notes": "Covers EC4, PLS-MON-FR-006",
+    "Tags": [
+      "@boundary"
+    ]
+  },
+  {
+    "ID": "TC-019",
+    "Scenario": "US3 groups",
+    "Testcase description": "Flat mode, sort and search",
+    "Priority": "P1",
+    "Pre-condition": "Process panel expanded",
+    "Test steps": "1. Switch to flat\n2. Sort by memory\n3. Type a search that matches inside a folded group",
+    "Expected result": "Flat list sorted correctly; matching groups expand only while the filter is non-empty; clearing restores the folds",
+    "Actual result": "",
+    "Status": "Not Run",
+    "Tester": "",
+    "Notes": "Covers PLS-MON-FR-007, PLS-MON-FR-019, US3",
+    "Tags": [
+      "@smoke"
+    ]
+  },
+  {
+    "ID": "TC-020",
+    "Scenario": "Scan robustness",
+    "Testcase description": "Vanishing and foreign processes, many processes",
+    "Priority": "P2",
+    "Pre-condition": "Fixture with a pid removed mid-scan, hidepid-style unreadable entries, and 3000 processes",
+    "Test steps": "1. Scan three times\n2. Time the cycle",
+    "Expected result": "No panic or error row; cached static data reused; cycle within the CT-001 budget scaled linearly (20 ms CPU per 400 processes, so 150 ms at 3000)",
+    "Actual result": "",
+    "Status": "Not Run",
+    "Tester": "",
+    "Notes": "Covers EC3, EC5, PLS-MON-FR-004",
+    "Tags": [
+      "@boundary"
+    ]
+  },
+  {
+    "ID": "TC-021",
+    "Scenario": "US4 actions",
+    "Testcase description": "Confirm-gated kill and renice on an own process",
+    "Priority": "P2",
+    "Pre-condition": "A spawned sleep 600 owned by the user",
+    "Test steps": "1. Select it, request TERM, read the dialog, confirm\n2. Request renice +5, confirm",
+    "Expected result": "Dialog names pid, command, owner and action; nothing happens before confirm; after confirm the process exits / nice rises; result shown",
+    "Actual result": "",
+    "Status": "Not Run",
+    "Tester": "",
+    "Notes": "Covers US4, PLS-MON-FR-020, PLS-MON-FR-021",
+    "Tags": [
+      "@critical"
+    ]
+  },
+  {
+    "ID": "TC-022",
+    "Scenario": "US4 actions",
+    "Testcase description": "Refusals: other user, pid 1, self, lower nice, read-only",
+    "Priority": "P2",
+    "Pre-condition": "Process list with root and own processes",
+    "Test steps": "1. Request each forbidden action\n2. Start with --read-only",
+    "Expected result": "Each request is refused with the matching Reason and a visible message; under --read-only no action control exists",
+    "Actual result": "",
+    "Status": "Not Run",
+    "Tester": "",
+    "Notes": "Covers PLS-MON-FR-020, PLS-MON-FR-023, US4",
+    "Tags": [
+      "@critical"
+    ]
+  },
+  {
+    "ID": "TC-023",
+    "Scenario": "US4 actions",
+    "Testcase description": "Identity check on pid reuse and repeated requests",
+    "Priority": "P2",
+    "Pre-condition": "Fixture process whose start time changes between request and confirm",
+    "Test steps": "1. Request\n2. Change identity\n3. Confirm\n4. Press kill twice quickly",
+    "Expected result": "Confirm returns IdentityChanged and sends no signal; a second request while one is pending is refused (one confirmation per action)",
+    "Actual result": "",
+    "Status": "Not Run",
+    "Tester": "",
+    "Notes": "Covers PLS-MON-FR-022, EC11",
+    "Tags": [
+      "@boundary"
+    ]
+  },
+  {
+    "ID": "TC-024",
+    "Scenario": "US5 terminal pixels",
+    "Testcase description": "Charts are real pixels in kitty",
+    "Priority": "P2",
+    "Pre-condition": "kitty and ghostty on this host",
+    "Test steps": "1. Run pulse tui in each\n2. Screenshot the terminal",
+    "Expected result": "Anti-aliased area charts rendered as images; text is normal terminal text; detection chose kitty graphics",
+    "Actual result": "",
+    "Status": "Not Run",
+    "Tester": "",
+    "Notes": "Covers US5, PLS-MON-FR-024, PLS-MON-FR-026",
+    "Tags": [
+      "@smoke"
+    ]
+  },
+  {
+    "ID": "TC-025",
+    "Scenario": "US5 terminal pixels",
+    "Testcase description": "Sixel path renders in foot",
+    "Priority": "P2",
+    "Pre-condition": "foot terminal (not installed on this host)",
+    "Test steps": "1. Run pulse tui --graphics sixel in foot",
+    "Expected result": "Charts appear via sixel over the card colour with acceptable banding; detection by DA1 chooses sixel without the flag",
+    "Actual result": "",
+    "Status": "Not Run",
+    "Tester": "",
+    "Notes": "Covers US5, PLS-MON-FR-024, PLS-MON-FR-026",
+    "Tags": [
+      "@smoke"
+    ]
+  },
+  {
+    "ID": "TC-026",
+    "Scenario": "US5 terminal pixels",
+    "Testcase description": "Re-send only changed images, at most 30 per second, charts every 2 s (CT-005 1.2)",
+    "Priority": "P2",
+    "Pre-condition": "pulse tui in kitty with a captured output stream",
+    "Test steps": "1. Run 30 s at the default 1 s interval\n2. Count image placements per second and byte volume; note the second of each placement",
+    "Expected result": "No more than 30 placements/s, none for unchanged charts, charts placed at t = 0, 2, 4 s and not at 1, 3 s while the text still changes every second; idle CPU of pulse below 1% with all cards folded (with the Processes panel open the accepted exception applies to both front ends, ADR-007)",
+    "Actual result": "",
+    "Status": "Not Run",
+    "Tester": "",
+    "Notes": "Covers PLS-MON-FR-027, US7",
+    "Tags": [
+      "@critical"
+    ]
+  },
+  {
+    "ID": "TC-027",
+    "Scenario": "US5 terminal pixels",
+    "Testcase description": "Cards parity with the window",
+    "Priority": "P1",
+    "Pre-condition": "Both front ends on the same fixture snapshot",
+    "Test steps": "1. Run the parity test and compare card ids, labels, formatting and palette tokens",
+    "Expected result": "Identical card list, values and tokens; the build fails if a front end defines its own",
+    "Actual result": "",
+    "Status": "Not Run",
+    "Tester": "",
+    "Notes": "Covers PLS-MON-FR-009, PLS-MON-FR-012, PLS-MON-FR-011",
+    "Tags": [
+      "@critical"
+    ]
+  },
+  {
+    "ID": "TC-028",
+    "Scenario": "US5 terminal pixels",
+    "Testcase description": "No graphics: message and exit 3",
+    "Priority": "P2",
+    "Pre-condition": "TERM=xterm with no graphics; Linux console; tmux with passthrough off",
+    "Test steps": "1. Run pulse tui in each",
+    "Expected result": "Message on stderr naming protocols tried, cause (SSH, Termius, console, tmux) and the fix; exit 3; nothing drawn; terminal unchanged",
+    "Actual result": "",
+    "Status": "Not Run",
+    "Tester": "",
+    "Notes": "Covers PLS-MON-FR-025, PLS-MON-FR-031, US5",
+    "Tags": [
+      "@critical"
+    ]
+  },
+  {
+    "ID": "TC-029",
+    "Scenario": "US6 terminal robustness",
+    "Testcase description": "Non-tty output",
+    "Priority": "P2",
+    "Pre-condition": "stdout redirected to a file",
+    "Test steps": "1. pulse tui > out.txt",
+    "Expected result": "No escape sequences written to out.txt; one line on stderr; exit 2",
+    "Actual result": "",
+    "Status": "Not Run",
+    "Tester": "",
+    "Notes": "Covers PLS-MON-FR-029, US6",
+    "Tags": [
+      "@boundary"
+    ]
+  },
+  {
+    "ID": "TC-030",
+    "Scenario": "US6 terminal robustness",
+    "Testcase description": "Resize and too-small terminal",
+    "Priority": "P2",
+    "Pre-condition": "pulse tui running in kitty",
+    "Test steps": "1. Resize larger and smaller repeatedly\n2. Shrink below the minimum",
+    "Expected result": "Layout and image sizes follow the new cell size; one-line too-small message below the minimum, recovery on enlarging; no residue images",
+    "Actual result": "",
+    "Status": "Not Run",
+    "Tester": "",
+    "Notes": "Covers PLS-MON-FR-028, EC8, US6",
+    "Tags": [
+      "@boundary"
+    ]
+  },
+  {
+    "ID": "TC-031",
+    "Scenario": "US6 terminal robustness",
+    "Testcase description": "tmux passthrough on and off",
+    "Priority": "P2",
+    "Pre-condition": "tmux session inside kitty",
+    "Test steps": "1. Run with allow-passthrough on\n2. then off",
+    "Expected result": "Passthrough on: images shown; off: exit 3 naming set -g allow-passthrough on",
+    "Actual result": "",
+    "Status": "Not Run",
+    "Tester": "",
+    "Notes": "Covers PLS-MON-FR-030, US6",
+    "Tags": [
+      "@boundary"
+    ]
+  },
+  {
+    "ID": "TC-032",
+    "Scenario": "US6 terminal robustness",
+    "Testcase description": "Terminal restored on every exit path",
+    "Priority": "P2",
+    "Pre-condition": "pulse tui running",
+    "Test steps": "1. Quit with q\n2. Send SIGINT, SIGTERM, SIGHUP\n3. Trigger a panic",
+    "Expected result": "Cooked mode, cursor, alt screen restored and images deleted each time",
+    "Actual result": "",
+    "Status": "Not Run",
+    "Tester": "",
+    "Notes": "Covers PLS-MON-FR-033, US6",
+    "Tags": [
+      "@critical"
+    ]
+  },
+  {
+    "ID": "TC-033",
+    "Scenario": "US6 terminal robustness",
+    "Testcase description": "Terminal fold, search and actions",
+    "Priority": "P2",
+    "Pre-condition": "pulse tui running",
+    "Test steps": "1. Expand a card by key\n2. Search processes\n3. Open the kill dialog",
+    "Expected result": "Same fold model, keys documented on screen; dialog identical in content to the window",
+    "Actual result": "Keyboard-only walk of pulse tui in kitty (walk-tui.txt, 7 PASS): focus, Enter expand, group row fold by Enter, / search, Down to the row, r with Cancel default then confirm renices nice 10 -> 15, x terminates the other throwaway sleep, t theme, q; a restart restores the same ui.toml.",
+    "Status": "Pass",
+    "Tester": "agent (headless cage, 2026-12-22)",
+    "Notes": "Covers PLS-MON-FR-032, US6",
+    "Tags": [
+      "@smoke"
+    ]
+  },
+  {
+    "ID": "TC-034",
+    "Scenario": "US8 themes",
+    "Testcase description": "Theme toggle and remembered layout",
+    "Priority": "P3",
+    "Pre-condition": "Clean state dir",
+    "Test steps": "1. Toggle theme\n2. Expand two cards\n3. Quit\n4. Start again\n5. Start with --no-state\n6. Corrupt ui.toml and start",
+    "Expected result": "Light/dark both legible (contrast >= 4.5:1 test); layout restored; --no-state ignores it; corrupt file ignored without crash",
+    "Actual result": "",
+    "Status": "Not Run",
+    "Tester": "",
+    "Notes": "Covers US8, PLS-MON-FR-010, PLS-MON-FR-037",
+    "Tags": [
+      "@smoke"
+    ]
+  },
+  {
+    "ID": "TC-035",
+    "Scenario": "Packaging",
+    "Testcase description": "One binary, flake dev shell and package build",
+    "Priority": "P2",
+    "Pre-condition": "NixOS host",
+    "Test steps": "1. nix develop -c cargo build\n2. nix build\n3. Run pulse --help and pulse tui --help",
+    "Expected result": "A single pulse binary with both modes; the tui-only package builds without GPU libraries; the wrapper finds Wayland/Vulkan libraries",
+    "Actual result": "",
+    "Status": "Not Run",
+    "Tester": "",
+    "Notes": "Covers PLS-MON-FR-034, PLS-MON-FR-035",
+    "Tags": [
+      "@smoke"
+    ]
+  },
+  {
+    "ID": "TC-036",
+    "Scenario": "Privacy",
+    "Testcase description": "No sockets and no files written other than ui.toml",
+    "Priority": "P1",
+    "Pre-condition": "pulse running 60 s",
+    "Test steps": "1. scripts/privacy-strace.sh",
+    "Expected result": "Zero AF_INET/AF_INET6 socket calls; the only file created is ui.toml",
+    "Actual result": "strace -f -y of pulse alone, 60 s each: window 5 AF_UNIX sockets, no AF_INET/AF_INET6, only write-opens are .ui.toml tmp file and device nodes; tui 2 AF_UNIX, 2 write-opens. First window run FAILED (Mesa wrote ~/.cache/mesa_shader_cache/index); fixed by driver_cache re-exec, then PASS. Injected net/read/write each make the script exit 1. Evidence: evidence/phase12/qa018-*. NVIDIA cache switch unverified.",
+    "Status": "Pass",
+    "Tester": "agent (headless cage, 2026-12-22)",
+    "Notes": "Covers PLS-MON-FR-036, PLS-MON-FR-039",
+    "Tags": [
+      "@critical"
+    ]
+  },
+  {
+    "ID": "TC-037",
+    "Scenario": "Visual",
+    "Testcase description": "Headless render check of overview in dark and light",
+    "Priority": "P2",
+    "Pre-condition": "Lavapipe and golden images",
+    "Test steps": "1. Render the overview offscreen (A) and via tiny-skia (B)\n2. Diff against goldens",
+    "Expected result": "Difference within tolerance; PNGs saved for review; manual real-session screenshots reviewed by the user",
+    "Actual result": "",
+    "Status": "Not Run",
+    "Tester": "",
+    "Notes": "Covers PLS-MON-FR-038, PLS-MON-FR-010, PLS-MON-FR-011",
+    "Tags": [
+      "@e2e"
+    ]
+  },
+  {
+    "ID": "TC-038",
+    "Scenario": "Runtime environment",
+    "Testcase description": "Multiple instances, display scales and missing fonts",
+    "Priority": "P3",
+    "Pre-condition": "Two instances; scale 1.0/1.5/2.0; a host without the user's fonts",
+    "Test steps": "1. Start two instances\n2. Run at each scale",
+    "Expected result": "Instances independent; charts crisp at each scale and refresh rate; embedded UI font used in the window",
+    "Actual result": "Window at scale 1.0/1.5/2.0 on Wayland (real compositor scale) and X11 (WINIT_X11_SCALE_FACTOR): 3 columns, 2 columns, 1 column, text and charts crisp (display-*.txt; the display-*.png screenshots were removed from the public repo: they showed a real session). No host fonts (fontconfig hidden): same layout and typeface, the font is embedded. Two instances with separate state dirs ran together, each saved its own expanded card (instances.txt). Refresh rate 30/60/144/240 Hz covered by a unit test only (cage cannot change its refresh rate). Real hardware scale and real displays not run.",
+    "Status": "Pass",
+    "Tester": "agent (headless cage, 2026-12-22)",
+    "Notes": "Covers EC10, EC9, EC12, EC7, PLS-MON-FR-010, PLS-MON-FR-013",
+    "Tags": [
+      "@boundary"
+    ]
+  },
+  {
+    "ID": "TC-039",
+    "Scenario": "End to end",
+    "Testcase description": "Fold, group, act and quit across both front ends",
+    "Priority": "P1",
+    "Pre-condition": "Both front ends available",
+    "Test steps": "1. Window: expand CPU, fold a unit, search, renice a spawned process\n2. quit\n3. Terminal: repeat\n4. check saved state",
+    "Expected result": "Behaviour and state agree between front ends; no silent actions; idle < 1% with all cards folded after the sequence (ADR-007)",
+    "Actual result": "Both front ends driven by real key presses under cage: fold card, fold group (tui), search, renice one throwaway sleep (nice 10 -> 15) and terminate another (pid gone), Esc cancelled the first dialog without acting, theme switch, quit, state file written, restart restores the same ui.toml, only ui.toml under the state dir (walk-window.txt, walk-tui.txt, frames in evidence/phase12 were removed from the public repo: they showed a real session). Idle < 1% folded: Phase 11 numbers (0.40-0.53% window, 0.77-0.88% tui). NOT run on the user's real session (QA-019 open) and not on real hardware.",
+    "Status": "Pass",
+    "Tester": "agent (headless cage, 2026-12-22)",
+    "Notes": "Covers US1, US2, US3, US4, US5, US6, US7, US8, PLS-MON-FR-005, PLS-MON-FR-013, PLS-MON-FR-020, PLS-MON-FR-034",
+    "Tags": [
+      "@e2e"
+    ]
+  }
+]

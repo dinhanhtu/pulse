@@ -1,0 +1,6 @@
+           CPU0       CPU1
+  0:         10          0   IO-APIC    2-edge      timer
+ 27:       1200       3400  PCI-MSI-X  524288-edge      storage-q1
+ 28:        900        100  PCI-MSI-X  1048576-edge      net-q0
+NMI:          1          2   Non-maskable interrupts
+LOC:     500000     600000   Local timer interrupts

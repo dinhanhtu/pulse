@@ -1,0 +1,49 @@
+00:00:00.000 [INFO] [backend/backend.c:342] Loading user-specified backends due to WLR_BACKENDS: headless
+00:00:00.000 [INFO] [backend/headless/backend.c:60] Creating headless backend
+00:00:00.046 [INFO] [render/egl.c:205] Supported EGL client extensions: <omitted>
+00:00:00.067 [INFO] [render/egl.c:369] Using EGL 1.5
+00:00:00.067 [INFO] [render/egl.c:370] Supported EGL display extensions: <omitted>
+00:00:00.067 [INFO] [render/egl.c:372] Supported EGL device extensions: <omitted>
+00:00:00.067 [INFO] [render/egl.c:374] EGL vendor: <vendor>
+00:00:00.067 [INFO] [render/egl.c:376] EGL driver name: <driver>
+00:00:00.073 [INFO] [render/gles2/renderer.c:538] Creating GLES2 renderer
+00:00:00.073 [INFO] [render/gles2/renderer.c:539] Using OpenGL ES 3.2 Mesa <version>
+00:00:00.073 [INFO] [render/gles2/renderer.c:540] GL vendor: <vendor>
+00:00:00.073 [INFO] [render/gles2/renderer.c:541] GL renderer: <gpu>
+00:00:00.074 [INFO] [render/gles2/renderer.c:542] Supported GLES2 extensions: <omitted>
+00:00:00.110 [INFO] [../cage.c:521] Failed to create wlr_drm_lease_manager_v1
+00:00:00.111 [INFO] [backend/headless/backend.c:17] Starting headless backend
+privacy-strace: tui, 60s after the key press, inject=none
+network: socket families seen: AF_UNIX=2
+reads: 34913 successful opens, 47 distinct allowed groups
+  read /proc/PID/stat                                               22124
+  read /sys/fs/cgroup/user.slice/...                                5250
+  read /sys/fs/cgroup/system.slice/...                              3185
+  read /sys/devices/system/cpu/...                                  960
+  read /proc/PID/status                                             493
+  read /proc/PID/cmdline                                            493
+  read /proc/PID/cgroup                                             492
+  read /sys/class/hwmon/hwmon5/...                                  459
+  read /sys/class/hwmon/hwmon7/...                                  170
+  read /dev/tty                                                     145
+  read /sys/class/power_supply/BAT0/...                             119
+  read /sys/class/hwmon/hwmon0/...                                  119
+  read /sys/fs/cgroup/init.scope/...                                70
+  read /proc/stat                                                   70
+  read /proc/net/dev                                                70
+  read /proc/meminfo                                                70
+  read /proc/diskstats                                              70
+  read /sys/fs/cgroup/cpu.stat                                      35
+  read /proc/.                                                      35
+  read /proc                                                        35
+  read /sys/fs/btrfs                                                34
+  read /sys/class/hwmon/hwmon9/...                                  34
+  read /sys/class/hwmon/hwmon2/...                                  34
+  read /sys/class/power_supply/AC/...                               17
+  read /sys/class/power_supply                                      17
+writes: 2 open(s) for writing
+  state file path: /tmp/pulse-privacy.XXXXXX/state/pulse/.ui.toml.<pid>.tmp (2)
+  fs op on the state path: rename /tmp/pulse-privacy.XXXXXX/state/pulse/ui.toml (2)
+  fs op on the state path: rename /tmp/pulse-privacy.XXXXXX/state/pulse/.ui.toml.<pid>.tmp (2)
+  fs op on the state path: mkdir /tmp/pulse-privacy.XXXXXX/state/pulse (2)
+RESULT: PASS (no internet socket, no read outside the allow-list, no write except ui.toml)

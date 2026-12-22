@@ -1,0 +1,9 @@
+QA-018 RED: scripts/privacy-strace.sh window 15, run BEFORE crates/pulse/src/driver_cache.rs existed.
+Transcribed from the terminal output of that run (the raw trace file was overwritten by later runs).
+The write below is pulse's own process, through the Vulkan driver (Mesa), into the user's real ~/.cache:
+
+VIOLATION: file opened for writing or creation: ~/.cache/mesa_shader_cache/index :: openat(AT_FDCWD<...>, "~/.cache/mesa_shader_cache/index", O_RDWR|O_CREAT|O_CLOEXEC, 0644) = 14   (4 times in the run)
+VIOLATION: read outside the allowed paths: ~/.cache/mesa_shader_cache/04/9dd55aae...  (about 20 cache files read back)
+RESULT: FAIL
+
+GREEN after the fix: qa018-window-60s-pass.txt. In the raw 20 s trace of the fixed binary, grep -c mesa_shader_cache = 0.

@@ -1,0 +1,7 @@
+host: load average: 6.56, 9.08, 11.04  cpu-pressure: some avg10=5.03 avg60=7.29 avg300=9.57 total=16711020773
+pulse: debug backend name=x11
+pulse: debug frames drawn=119 measured=71 p50_ms=2.5 p99_ms=58.4 max_ms=58.4 dropped=5
+exit code: 0
+screenshot: removed from the public repo (it showed a real session) (1280 x 720)
+PASS: x11 scale=1.0 with host fonts
+rc=0

@@ -1,0 +1,7 @@
+host: load average: 12.52, 9.30, 10.39  cpu-pressure: some avg10=4.06 avg60=5.78 avg300=7.29 total=16734694138
+pulse: debug backend name=wayland
+pulse: debug frames drawn=116 measured=66 p50_ms=2.5 p99_ms=33.0 max_ms=33.0 dropped=1
+exit code: 0
+screenshot: removed from the public repo (it showed a real session) (1280 x 720)
+PASS: wayland scale=1.5 --no-fonts
+rc=0

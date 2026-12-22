@@ -1,0 +1,5 @@
+test procs::tests_row_keys::on_a_card_the_arrows_pick_no_row ... ok
+test procs::tests_row_keys::a_picked_row_takes_an_action_key_and_names_the_process_in_the_confirmation ... FAILED
+test procs::tests_row_keys::past_the_last_row_the_focus_moves_on_and_the_pick_stays ... FAILED
+test procs::tests_row_keys::the_arrows_walk_the_rows_of_the_focused_process_panel ... FAILED
+test result: FAILED. 1 passed; 3 failed; 0 ignored; 0 measured; 115 filtered out; finished in 0.18s
