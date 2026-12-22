@@ -1,0 +1,69 @@
+name: nix
+
+# Builds the nix packages in the cloud and pushes them to the public Cachix cache `dinhanhtu`, so no
+# machine has to compile them. The push needs the repository secret CACHIX_AUTH_TOKEN. Pull requests,
+# including those from forks, build without the secret and push nothing.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nix-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    # The packages are built with doCheck = false (flake.nix); this job is what gates the tests.
+    name: fmt, clippy, tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      CARGO_BUILD_JOBS: "2"
+      CARGO_TERM_COLOR: always
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: cachix/install-nix-action@f0447bf06aa65bf41cbcb8dc59be1676534b620c # v32.1.1
+      - name: fmt, clippy, tests (dev shell)
+        # The dev shell carries the window libraries and a software Vulkan adapter for the offscreen render tests.
+        # The three skips are the ones the packaged build used to carry: the first asserts that more than ten
+        # cgroup units were compared and the second needs a root-owned process besides pid 1 (a hosted runner
+        # does not promise either); the third is a wall-clock budget that fails on a busy machine.
+        run: |
+          nix develop --command bash -euo pipefail -c '
+            export VK_DRIVER_FILES="$PULSE_LAVAPIPE_ICD"
+            skips="--skip live_unit_cpu_matches_cgroup_counters --skip pid_1_and_a_root_owned_process_are_refused_with_their_reasons --skip geometry_budget_300_samples_at_600_px"
+            cargo fmt --all --check
+            scripts/check-lines.sh
+            cargo clippy --workspace --all-targets -- -D warnings
+            cargo clippy --workspace --all-targets --features pulse/explain -- -D warnings
+            cargo test --workspace --no-fail-fast -- $skips
+            cargo test --workspace --no-fail-fast --features pulse/explain -- $skips
+          '
+
+  build:
+    name: build .#${{ matrix.attr }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        # `pulse` is also the flake default. The flake declares aarch64-linux too; hosted x86_64 runners build
+        # only x86_64-linux.
+        attr: [pulse, pulse-explain]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: cachix/install-nix-action@f0447bf06aa65bf41cbcb8dc59be1676534b620c # v32.1.1
+      - uses: cachix/cachix-action@982fc1dcbd6f7b2fc2fffb14df5755bd482f4a1d # v18.0.0
+        with:
+          name: dinhanhtu
+          authToken: ${{ secrets.CACHIX_AUTH_TOKEN }}
+          # No push from pull requests (fork PRs get no secrets) or when the secret is not set.
+          skipPush: ${{ github.event_name == 'pull_request' || secrets.CACHIX_AUTH_TOKEN == '' }}
+      - name: build
+        run: nix build --print-build-logs --no-link .#${{ matrix.attr }}

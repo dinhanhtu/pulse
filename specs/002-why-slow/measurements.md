@@ -146,8 +146,9 @@ conditions; the host was never quiet.
 
 `nix build .#pulse` and `.#pulse-explain` were started three times and each was interrupted (twice by process
 restarts, the last one stopped on the user's instruction because it overloaded the host); none finished. After
-Part 2 the nix package was therefore **not built**. Unverified by a nix build: the new `pulse-explain` package in
-`flake.nix` (`cargoFlags = --features explain`, `testFlags = --workspace --features pulse/explain`), that the test
-phase in the sandbox passes with the new tests (`ct007.rs` runs `cargo tree --offline`; `explain_cli` needs a pty
-and `/bin/sh`-style scripts), and the skip list for the sandbox. Cargo builds, clippy and tests above are the only
-build evidence.
+Part 2 the nix package was therefore **not built** on the author's machine. Update: `flake.nix` now sets
+`doCheck = false` for the packages (the sandbox test phase is what overloaded the host), and
+`.github/workflows/nix.yml` builds `.#pulse` and `.#pulse-explain` in the cloud and runs fmt, clippy and the test
+suite (default and `--features pulse/explain`, including `ct007.rs` and `explain_cli`) from the dev shell. The
+first CI run is the verification of the new `pulse-explain` package (`cargoFlags = --features explain`) and has
+**not run yet**. Until then, cargo builds, clippy and tests above are the only build evidence.

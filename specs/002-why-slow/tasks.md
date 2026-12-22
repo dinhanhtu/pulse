@@ -266,7 +266,7 @@ After BE-022: FE-001 and FE-002
 - Commit after each task or logical group only when the user asks; this planning run committed nothing and implemented nothing.
 - Plan-phase warnings carried: card-open idle cost is unmeasured (INFRA-003, QA-008); thresholds are `[INFERENCE]` defaults (QA-015); ollama is a weaker adapter than `llama-cli`.
 
-- Part 2 status (phases 7 to 10): every task is done except PLS-WHY-QA-006 (partly, see ADR-011) and PLS-WHY-QA-015 (the user's real-session look). The nix package was NOT rebuilt after Part 2 (user decision: nix builds overload the host): the `flake.nix` `pulse-explain` package, the nix check phase and `ct007.rs` under it are unverified by a nix build.
+- Part 2 status (phases 7 to 10): every task is done except PLS-WHY-QA-006 (partly, see ADR-011) and PLS-WHY-QA-015 (the user's real-session look). The nix package was NOT rebuilt after Part 2 on the author's machine (user decision: nix builds overload the host). CI now builds it (`.github/workflows/nix.yml`, packages with `doCheck = false`, tests run from the dev shell); the first CI run is the verification of the `flake.nix` `pulse-explain` package and of `ct007.rs` under CI, and has not run yet.
 
 ## Final step
 

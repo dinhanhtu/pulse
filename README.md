@@ -43,6 +43,25 @@ theme, which cards are open, folded process groups, flat or grouped, sort. It is
 (a temporary file next to it, then a rename). Two instances with separate state directories were run together and each kept its own choices;
 two instances sharing one state directory were not tried.
 
+### Install from the binary cache
+
+CI builds the packages and pushes them to the public Cachix cache `dinhanhtu`, so installing needs no local
+compile (x86_64-linux). The cache is public-read; nothing needs a token to use it.
+
+```
+cachix use dinhanhtu                  # adds the cache to your nix configuration
+nix run github:dinhanhtu/pulse        # the window
+nix run github:dinhanhtu/pulse#pulse-explain   # the build with `pulse explain`
+```
+
+Without the `cachix` tool, add `https://dinhanhtu.cachix.org` to `substituters` and the cache's public key
+(shown on its Cachix page) to `trusted-public-keys`. The packages are built with the test phase off; the
+workflow runs fmt, clippy and the test suite from the dev shell instead.
+
+Maintainers: `.github/workflows/nix.yml` builds `.#pulse` and `.#pulse-explain` on pushes to `main` and on
+manual runs, and pushes them only when the repository secret `CACHIX_AUTH_TOKEN` is set (GitHub > Settings >
+Secrets and variables > Actions). Pull requests build without pushing and without secrets.
+
 ## Why slow?
 
 The seventh card, **Why slow?**, is folded by default. Folded it costs nothing: the sampler reads none of
@@ -288,7 +307,7 @@ no real display at another rate was run.
 - The Why card in a real session under a real slow-down (QA-015), and the choice of its thresholds.
 - `pulse explain` with a model other than the one smoke run (ollama, `qwen2.5-coder:3b`, CPU), and any
   `llama.cpp` build but 1.0.0; CPU against Vulkan was not compared.
-- The nix package was **not rebuilt after the explain work**: `nix build .#pulse`, `.#pulse-tui` and the new `.#pulse-explain` (flake.nix) have not been built with it, and the nix check phase has not run `ct007.rs` (which calls `cargo tree --offline`). Only cargo builds and tests were run.
+- The nix package was **not rebuilt after the explain work** on the author's machine: `nix build .#pulse`, `.#pulse-tui` and the new `.#pulse-explain` (flake.nix) were not built there. CI (`.github/workflows/nix.yml`) now builds `.#pulse` and `.#pulse-explain` and runs the test suite from the dev shell (including `ct007.rs`, which calls `cargo tree --offline`); the first CI run is the verification and has **not run yet**. The packages no longer run the tests in the nix sandbox.
 
 ## Repository
 
