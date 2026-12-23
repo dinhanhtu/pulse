@@ -33,6 +33,7 @@ Inside the dev shell: `nix develop`, then `cargo build --release -p pulse`.
 | `--reduce-motion` | expand and collapse instantly in the window |
 | `--debug` | diagnostics on stderr, see [Debug output](#debug-output) |
 | `tui --graphics kitty\|sixel` | skip detection and use this protocol |
+| `status [--json] [--no-why] [--samples N]` | one-shot read-only snapshot and `Why slow?` findings (no UI, no saved state, works in pipes) |
 
 Exit codes of the command line: 0 ok, 1 internal error, 2 `tui` without a terminal, 3 `tui` with
 no usable graphics protocol, 4 no window could be opened, 64 usage error. `pulse explain` adds 5 to 9,
@@ -93,7 +94,7 @@ release.
 
 ## Why slow?
 
-The seventh card, **Why slow?**, is folded by default. Folded it costs nothing: the sampler reads none of
+The seventh card, **Why slow?**, spans the full width directly above **Processes** and is folded by default. Folded it costs nothing: the sampler reads none of
 its files and sends no diagnosis. Open it and pulse reads pressure-stall files (also per cgroup),
 `vmstat`, interrupt and softirq counters, cpufreq and thermal throttle counters, block-queue files and GPU
 files, then names the resource that is limiting the machine and says why, in one wording shared by the
@@ -102,10 +103,14 @@ before it appears and several calm ones before it clears, so it does not flicker
 a 5 s interval. The card shows a headline and the first three findings with the unit or process that
 causes most of it; `pulse explain` lists all of them.
 
-The thresholds are defaults chosen without real incidents `[INFERENCE]`; they are one table in
+Per-CPU interrupt rows (`LOC`, `RES`, `CAL`, `TLB`), total IRQs, and `TIMER` softirq scale by the logical CPU count from `/proc/interrupts` so healthy multi-core hosts do not false-alarm. The remaining thresholds are defaults chosen without real incidents `[INFERENCE]`; they are one table in
 `crates/pulse-core/src/diag/rules/table.rs` and are meant to be tuned by someone who has watched the card on a slow
 machine. Whether the wording and thresholds are right on a real desktop under real load was **not**
 judged (QA-015 is open for the user). See ADR-009 and ADR-011.
+
+## One-shot status (`pulse status`)
+
+`pulse status` samples synchronously with no window, no terminal checks, and no `ui.toml` reads or writes. It prints calm plain text (picking the busiest non-loopback `up` interface, CPU average clock when exposed, battery health/cycles, GPU VRAM/clocks on `amdgpu`, and `Why slow?` findings) or deterministic JSON with `--json` (`schema_version: 1`, `null` for absent sensors and non-finite floats). By default it takes `process_every() + 1` samples (3 at 1 s) so `why_slow.ready` is `true` on the first run; pass `--no-why` (defaults to 1 sample) to skip diagnostic reads, or `--samples N` (`1..=10`) to override.
 
 ## The terminal front end needs a graphics protocol
 
