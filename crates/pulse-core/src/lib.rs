@@ -11,6 +11,7 @@ pub mod procs;
 pub mod sampler;
 pub mod snapshot;
 pub mod state;
+pub mod sysinfo;
 pub mod theme;
 
 pub use history::{Entry, History, Series, SeriesId};

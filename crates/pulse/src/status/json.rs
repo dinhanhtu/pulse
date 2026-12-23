@@ -2,16 +2,18 @@
 
 use pulse_core::diag::Diagnosis;
 use pulse_core::snapshot::Snapshot;
+use pulse_core::sysinfo::SystemInfo;
 use pulse_scene::why::why_model;
 
 use super::json_writer::Writer;
 
-pub fn format(snap: &Snapshot) -> String {
+pub fn format(snap: &Snapshot, info: &SystemInfo) -> String {
     let mut w = Writer::default();
     w.obj(|w| {
         w.u64("schema_version", 1);
         w.u64("seq", snap.seq);
         w.f64("dt_secs", snap.dt.as_secs_f64());
+        w.obj_field("system", |w| write_system(w, info));
         w.obj_field("cpu", |w| {
             w.f32("total_pct", snap.cpu.total_pct);
             w.u64("cores", snap.cpu.per_core.len() as u64);
@@ -107,4 +109,40 @@ fn write_diag(w: &mut Writer, d: &Diagnosis) {
         }
     });
     w.opt_str("unavailable", model.unavailable_line.as_deref());
+}
+
+fn write_system(w: &mut Writer, info: &SystemInfo) {
+    w.opt_str("cpu_model", info.cpu_model.as_deref());
+    w.opt_str("manufacturer", info.manufacturer.as_deref());
+    w.opt_str("product_name", info.product_name.as_deref());
+    w.opt_str("kernel", info.kernel.as_deref());
+    w.opt_str("os_name", info.os_name.as_deref());
+    w.arr_field("disks", |w| {
+        for d in &info.disks {
+            w.elem_obj(|w| {
+                w.str("dev", &d.dev);
+                w.opt_str("model", d.model.as_deref());
+                w.str("kind", d.kind);
+            });
+        }
+    });
+    w.arr_field("wireless", |w| {
+        for wl in &info.wireless {
+            w.elem_obj(|w| {
+                w.str("iface", &wl.iface);
+                w.opt_f32("link_quality", wl.link_quality);
+                w.opt_f32("signal_dbm", wl.signal_dbm);
+            });
+        }
+    });
+    w.arr_field("links", |w| {
+        for l in &info.links {
+            w.elem_obj(|w| {
+                w.str("iface", &l.iface);
+                w.opt_str("mac", l.mac.as_deref());
+                w.bool("up", l.up);
+                w.bool("vpn", l.vpn);
+            });
+        }
+    });
 }

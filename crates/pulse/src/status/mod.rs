@@ -49,11 +49,12 @@ pub fn run(args: &Args, opts: &Options) -> Exit {
     } else {
         cfg.process_every() + 1
     });
+    let info = pulse_core::sysinfo::read_system();
     let snap = sample_n(&mut sampler, total, opts.interval);
     let out = if args.json {
-        json::format(&snap)
+        json::format(&snap, &info)
     } else {
-        text::format(&snap)
+        text::format(&snap, &info)
     };
     println!("{out}");
     Exit::Ok

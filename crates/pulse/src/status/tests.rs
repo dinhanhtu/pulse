@@ -3,6 +3,7 @@ use std::time::Duration;
 
 use pulse_core::diag::{CalmFacts, Diagnosis, Evidence, Finding, FindingKind, Severity};
 use pulse_core::snapshot::{BatterySample, CoreSample, CpuSample, MemSample, Snapshot};
+use pulse_core::sysinfo::{NetLinkInfo, SystemInfo, WirelessInfo};
 
 fn sample_snapshot() -> Snapshot {
     Snapshot {
@@ -51,9 +52,10 @@ fn json_output_has_schema_and_handles_absent_and_escaped_fields() {
         label: "a\"b\\c\n".into(),
         celsius: 55.0,
     });
-    let out = super::json::format(&snap);
+    let out = super::json::format(&snap, &SystemInfo::default());
     assert!(out.starts_with('{') && out.ends_with('}'));
     assert!(out.contains("\"schema_version\":1"));
+    assert!(out.contains("\"system\":{"));
     assert!(out.contains("\"total_pct\":42.50"));
     assert!(out.contains("\"gpu\":null"));
     assert!(out.contains("\"label\":\"a\\\"b\\\\c\\n\""));
@@ -64,7 +66,7 @@ fn json_output_has_schema_and_handles_absent_and_escaped_fields() {
 fn json_turns_non_finite_numbers_into_null() {
     let mut snap = sample_snapshot();
     snap.cpu.total_pct = f32::NAN;
-    let out = super::json::format(&snap);
+    let out = super::json::format(&snap, &SystemInfo::default());
     assert!(out.contains("\"total_pct\":null"));
 }
 
@@ -87,9 +89,29 @@ fn text_output_reuses_why_model_wording() {
         }],
         ..Default::default()
     }));
-    let out = super::text::format(&snap);
+    let info = SystemInfo {
+        manufacturer: Some("LENOVO".into()),
+        kernel: Some("6.12.0".into()),
+        wireless: vec![WirelessInfo {
+            iface: "wlp0s20f3".into(),
+            link_quality: Some(60.0),
+            signal_dbm: Some(-50.0),
+        }],
+        links: vec![NetLinkInfo {
+            iface: "tailscale0".into(),
+            mac: None,
+            up: true,
+            vpn: true,
+        }],
+        ..Default::default()
+    };
+    let out = super::text::format(&snap, &info);
+    assert!(out.contains("System: LENOVO"));
+    assert!(out.contains("Kernel: 6.12.0"));
     assert!(out.contains("CPU: 42% (1 cores, 2.4 GHz avg)"));
     assert!(out.contains("Memory: 8.0 GiB / 16.0 GiB"));
+    assert!(out.contains("Wi-Fi (wlp0s20f3): -50 dBm, quality 60"));
+    assert!(out.contains("VPN: tailscale0 (up)"));
     assert!(out.contains("Battery: 80% (on battery, 9.5 W, health 92%, 110 cycles)"));
     assert!(out.contains("Why slow?: Slow: CPU"));
     assert!(out.contains("[Slow] CPU:"));
@@ -114,6 +136,6 @@ fn text_output_prefers_non_loopback_up_interface() {
             fresh: true,
         },
     ];
-    let out = super::text::format(&snap);
+    let out = super::text::format(&snap, &SystemInfo::default());
     assert!(out.contains("Network (wlp0s20f3):"));
 }

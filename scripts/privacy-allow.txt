@@ -14,6 +14,9 @@
 /proc/uptime
 /proc/diskstats
 /proc/net/dev
+/proc/net/wireless
+/proc/cpuinfo
+/proc/sys/kernel/osrelease
 /proc/pressure/
 /proc/self/mountinfo
 /proc/self/maps
@@ -37,11 +40,13 @@
 /sys/class/power_supply/
 /sys/class/drm/
 /sys/class/thermal/
+/sys/class/net/
 /sys/devices/
 /sys/fs/cgroup/
 /sys/fs/btrfs/
 /sys/dev/char/
 /etc/passwd
+/etc/os-release
 # explain: the runtime's stdin is /dev/null
 /dev/null
 # the dynamic loader and libraries
