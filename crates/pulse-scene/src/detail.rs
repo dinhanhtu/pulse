@@ -33,19 +33,26 @@ fn row(label: impl Into<String>, value: String, chart: Option<ChartSpec>) -> Det
 pub(crate) fn cpu(s: &Snapshot, h: &History) -> Vec<DetailRow> {
     let freq =
         |khz: Option<u32>| khz.map_or(String::new(), |k| format!("  {:.1} GHz", k as f32 / 1e6));
-    s.cpu
+    let mut rows = Vec::with_capacity(s.cpu.per_core.len() + 1);
+    let freqs: Vec<u64> = s
+        .cpu
         .per_core
         .iter()
-        .enumerate()
-        .map(|(i, c)| {
-            let value = format!("{}{}", percent(c.pct), freq(c.freq_khz));
-            row(
-                format!("Core {i}"),
-                value,
-                percent_chart(h, SeriesId::CpuCore(i as u16)),
-            )
-        })
-        .collect()
+        .filter_map(|c| c.freq_khz.map(u64::from))
+        .collect();
+    if !freqs.is_empty() {
+        let avg = freqs.iter().sum::<u64>() as f64 / freqs.len() as f64 / 1e6;
+        rows.push(row("Average clock", format!("{avg:.1} GHz"), None));
+    }
+    rows.extend(s.cpu.per_core.iter().enumerate().map(|(i, c)| {
+        let value = format!("{}{}", percent(c.pct), freq(c.freq_khz));
+        row(
+            format!("Core {i}"),
+            value,
+            percent_chart(h, SeriesId::CpuCore(i as u16)),
+        )
+    }));
+    rows
 }
 
 pub(crate) fn memory(s: &Snapshot, h: &History) -> Vec<DetailRow> {
@@ -137,6 +144,12 @@ pub(crate) fn battery(s: &Snapshot, h: &History) -> Vec<DetailRow> {
             None,
         ));
     }
+    if let Some(hp) = b.health_pct {
+        rows.push(row("Health", percent(hp), None));
+    }
+    if let Some(c) = b.cycles {
+        rows.push(row("Cycles", format!("{c}"), None));
+    }
     rows
 }
 
@@ -144,9 +157,24 @@ pub(crate) fn gpu(s: &Snapshot, h: &History) -> Vec<DetailRow> {
     let Some(g) = s.gpu.as_ref() else {
         return Vec::new();
     };
-    vec![row(
+    let mut rows = vec![row(
         "Utilisation",
         percent(g.util_pct),
         percent_chart(h, SeriesId::GpuUtil),
-    )]
+    )];
+    if let (Some(used), Some(total)) = (g.vram_used, g.vram_total) {
+        rows.push(row(
+            "VRAM",
+            format!("{} of {}", bytes(used), bytes(total)),
+            None,
+        ));
+    }
+    if let Some(cur) = g.cur_mhz {
+        let v = match g.max_mhz {
+            Some(max) => format!("{cur} / {max} MHz"),
+            None => format!("{cur} MHz"),
+        };
+        rows.push(row("Clock", v, None));
+    }
+    rows
 }

@@ -77,12 +77,18 @@ pub struct BatterySample {
     pub charging: bool,
     pub watts: Option<f32>,
     pub eta_min: Option<u32>,
+    pub health_pct: Option<f32>,
+    pub cycles: Option<u32>,
 }
 
 /// Present only when an unprivileged utilisation counter is readable (E-1).
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct GpuSample {
     pub util_pct: f32,
+    pub vram_used: Option<u64>,
+    pub vram_total: Option<u64>,
+    pub cur_mhz: Option<u32>,
+    pub max_mhz: Option<u32>,
 }
 
 #[derive(Debug, Clone)]

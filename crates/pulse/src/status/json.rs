@@ -71,9 +71,15 @@ pub fn format(snap: &Snapshot) -> String {
             w.bool("charging", b.charging);
             w.opt_f32("watts", b.watts);
             w.opt_u64("eta_min", b.eta_min.map(u64::from));
+            w.opt_f32("health_pct", b.health_pct);
+            w.opt_u64("cycles", b.cycles.map(u64::from));
         });
         w.opt_obj_field("gpu", snap.gpu.as_ref(), |w, g| {
             w.f32("util_pct", g.util_pct);
+            w.opt_u64("vram_used_bytes", g.vram_used);
+            w.opt_u64("vram_total_bytes", g.vram_total);
+            w.opt_u64("cur_mhz", g.cur_mhz.map(u64::from));
+            w.opt_u64("max_mhz", g.max_mhz.map(u64::from));
         });
         w.opt_obj_field("why_slow", snap.diag.as_deref(), write_diag);
     });

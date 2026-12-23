@@ -53,8 +53,12 @@ fn fixture() -> (Snapshot, History) {
             charging: true,
             watts: None,
             eta_min: Some(75),
+            ..Default::default()
         }),
-        gpu: Some(GpuSample { util_pct: 3.0 }),
+        gpu: Some(GpuSample {
+            util_pct: 3.0,
+            ..Default::default()
+        }),
         ..Snapshot::default()
     };
     let mut h = History::new(300);

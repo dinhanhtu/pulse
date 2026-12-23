@@ -27,6 +27,8 @@ fn sample_snapshot() -> Snapshot {
             charging: false,
             watts: Some(9.5),
             eta_min: Some(120),
+            health_pct: Some(92.0),
+            cycles: Some(110),
         }),
         diag: Some(Arc::new(Diagnosis {
             ready: true,
@@ -86,9 +88,32 @@ fn text_output_reuses_why_model_wording() {
         ..Default::default()
     }));
     let out = super::text::format(&snap);
-    assert!(out.contains("CPU: 42% (1 cores)"));
+    assert!(out.contains("CPU: 42% (1 cores, 2.4 GHz avg)"));
     assert!(out.contains("Memory: 8.0 GiB / 16.0 GiB"));
-    assert!(out.contains("Battery: 80% (on battery)"));
+    assert!(out.contains("Battery: 80% (on battery, 9.5 W, health 92%, 110 cycles)"));
     assert!(out.contains("Why slow?: Slow: CPU"));
     assert!(out.contains("[Slow] CPU:"));
+}
+
+#[test]
+fn text_output_prefers_non_loopback_up_interface() {
+    let mut snap = sample_snapshot();
+    snap.nets = vec![
+        pulse_core::snapshot::NetSample {
+            iface: "lo".into(),
+            rx_bps: 9999.0,
+            tx_bps: 9999.0,
+            up: true,
+            fresh: true,
+        },
+        pulse_core::snapshot::NetSample {
+            iface: "wlp0s20f3".into(),
+            rx_bps: 100.0,
+            tx_bps: 50.0,
+            up: true,
+            fresh: true,
+        },
+    ];
+    let out = super::text::format(&snap);
+    assert!(out.contains("Network (wlp0s20f3):"));
 }

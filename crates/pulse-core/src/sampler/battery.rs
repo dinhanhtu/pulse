@@ -45,11 +45,21 @@ pub fn read(sys_root: &Path) -> Option<BatterySample> {
     let eta_min = (rate > 0.0 && (charging || status == "Discharging"))
         .then(|| remaining.map(|r| (r / rate * 60.0).round() as u32))
         .flatten();
+    let design = num(&dir, "energy_full_design").or_else(|| num(&dir, "charge_full_design"));
+    let health_pct = match (full, design) {
+        (Some(f), Some(d)) if d > 0.0 => Some((f / d * 100.0).clamp(0.0, 100.0) as f32),
+        _ => None,
+    };
+    let cycles = num(&dir, "cycle_count")
+        .filter(|c| *c >= 0.0)
+        .map(|c| c.round() as u32);
     Some(BatterySample {
         pct,
         charging,
         watts: watts.filter(|w| *w > 0.0),
         eta_min,
+        health_pct,
+        cycles,
     })
 }
 

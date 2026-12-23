@@ -13,8 +13,16 @@ fn battery_and_gpu_cards_expand_with_detail_rows() {
         charging: true,
         watts: Some(18.4),
         eta_min: Some(95),
+        health_pct: Some(91.0),
+        cycles: Some(142),
     });
-    s.gpu = Some(GpuSample { util_pct: 64.0 });
+    s.gpu = Some(GpuSample {
+        util_pct: 64.0,
+        vram_used: Some(2 << 30),
+        vram_total: Some(8 << 30),
+        cur_mhz: Some(1200),
+        max_mhz: Some(1800),
+    });
     let mut fold = FoldState::default();
     fold.toggle_card(CardId::Battery);
     fold.toggle_card(CardId::Gpu);
@@ -33,12 +41,21 @@ fn battery_and_gpu_cards_expand_with_detail_rows() {
             ("State", "Charging"),
             ("Power", "18.4 W"),
             ("Remaining", "1h 35m"),
+            ("Health", "91%"),
+            ("Cycles", "142"),
         ]
     );
     assert!(bat.detail[0].chart.is_some());
 
     let gpu = c.iter().find(|c| c.id == CardId::Gpu).unwrap();
-    assert_eq!(rows(&gpu.detail), [("Utilisation", "64%")]);
+    assert_eq!(
+        rows(&gpu.detail),
+        [
+            ("Utilisation", "64%"),
+            ("VRAM", "2.0 GiB of 8.0 GiB"),
+            ("Clock", "1200 / 1800 MHz"),
+        ]
+    );
     assert!(gpu.detail[0].chart.is_some());
 
     // Partial battery omits Power and Remaining rows instead of showing placeholders.

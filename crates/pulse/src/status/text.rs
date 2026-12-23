@@ -9,7 +9,23 @@ use pulse_scene::why::why_model;
 pub fn format(snap: &Snapshot) -> String {
     let mut out = String::new();
     let cores = snap.cpu.per_core.len();
-    let _ = writeln!(out, "CPU: {} ({cores} cores)", percent(snap.cpu.total_pct));
+    let freqs: Vec<u64> = snap
+        .cpu
+        .per_core
+        .iter()
+        .filter_map(|c| c.freq_khz.map(u64::from))
+        .collect();
+    let clock = if freqs.is_empty() {
+        String::new()
+    } else {
+        let avg = freqs.iter().sum::<u64>() as f64 / freqs.len() as f64 / 1e6;
+        format!(", {avg:.1} GHz avg")
+    };
+    let _ = writeln!(
+        out,
+        "CPU: {} ({cores} cores{clock})",
+        percent(snap.cpu.total_pct)
+    );
     let _ = writeln!(
         out,
         "Memory: {} / {}",
@@ -25,12 +41,14 @@ pub fn format(snap: &Snapshot) -> String {
             rate(d.write_bps)
         );
     }
-    if let Some(n) = snap
+    let net = snap
         .nets
         .iter()
-        .find(|n| n.up)
-        .or_else(|| snap.nets.first())
-    {
+        .filter(|n| n.up && n.iface != "lo")
+        .max_by(|a, b| (a.rx_bps + a.tx_bps).total_cmp(&(b.rx_bps + b.tx_bps)))
+        .or_else(|| snap.nets.iter().find(|n| n.up))
+        .or_else(|| snap.nets.first());
+    if let Some(n) = net {
         let _ = writeln!(
             out,
             "Network ({}): down {}  up {}",
@@ -43,11 +61,35 @@ pub fn format(snap: &Snapshot) -> String {
         let _ = writeln!(out, "Temperature ({}): {:.0}°C", t.label, t.celsius);
     }
     if let Some(b) = &snap.battery {
-        let state = if b.charging { "charging" } else { "on battery" };
-        let _ = writeln!(out, "Battery: {} ({state})", percent(b.pct));
+        let mut parts = vec![if b.charging { "charging" } else { "on battery" }.to_owned()];
+        if let Some(w) = b.watts {
+            parts.push(format!("{w:.1} W"));
+        }
+        if let Some(h) = b.health_pct {
+            parts.push(format!("health {}", percent(h)));
+        }
+        if let Some(c) = b.cycles {
+            parts.push(format!("{c} cycles"));
+        }
+        let _ = writeln!(out, "Battery: {} ({})", percent(b.pct), parts.join(", "));
     }
     if let Some(g) = &snap.gpu {
-        let _ = writeln!(out, "GPU: {}", percent(g.util_pct));
+        let mut extra = Vec::new();
+        if let (Some(u), Some(t)) = (g.vram_used, g.vram_total) {
+            extra.push(format!("VRAM {} / {}", bytes(u), bytes(t)));
+        }
+        if let Some(cur) = g.cur_mhz {
+            extra.push(match g.max_mhz {
+                Some(max) => format!("{cur}/{max} MHz"),
+                None => format!("{cur} MHz"),
+            });
+        }
+        let suffix = if extra.is_empty() {
+            String::new()
+        } else {
+            format!(" ({})", extra.join(", "))
+        };
+        let _ = writeln!(out, "GPU: {}{suffix}", percent(g.util_pct));
     }
     if let Some(diag) = &snap.diag {
         let model = why_model(diag);

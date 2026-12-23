@@ -109,8 +109,12 @@ fn tc002_absent_resources_make_no_card() {
         charging: true,
         watts: None,
         eta_min: Some(75),
+        ..Default::default()
     });
-    s.gpu = Some(GpuSample { util_pct: 3.0 });
+    s.gpu = Some(GpuSample {
+        util_pct: 3.0,
+        ..Default::default()
+    });
     let c = cards(&s, &hist(&s), &FoldState::default());
     assert_eq!(c.len(), 8);
     assert_eq!(c[4].value, "61\u{b0}C");
@@ -140,9 +144,11 @@ fn detail_exists_only_for_expanded_cards() {
     fold.toggle_card(CardId::Cpu);
     let c = cards(&s, &hist(&s), &fold);
     assert!(c[0].expanded && !c[1].expanded);
-    assert_eq!(c[0].detail.len(), 2);
-    assert_eq!(c[0].detail[0].label, "Core 0");
-    assert_eq!(c[0].detail[0].value, "10%  2.4 GHz");
+    assert_eq!(c[0].detail.len(), 3);
+    assert_eq!(c[0].detail[0].label, "Average clock");
+    assert_eq!(c[0].detail[0].value, "2.4 GHz");
+    assert_eq!(c[0].detail[1].label, "Core 0");
+    assert_eq!(c[0].detail[1].value, "10%  2.4 GHz");
     assert!(c[1].detail.is_empty());
 }
 
