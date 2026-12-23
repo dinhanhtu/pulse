@@ -33,6 +33,12 @@ jobs:
       - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # v1
         with:
           toolchain: stable
+      # Panic locations embed source paths; map the runner's checkout and cargo registry
+      # to fixed names so the shipped binary carries no runner directory. Written to GITHUB_ENV before rust-cache
+      # so the flags are part of its cache key. Only this workflow sets them: local and nix builds are unchanged.
+      - name: remap build paths
+        run: |
+          echo "RUSTFLAGS=${RUSTFLAGS:+$RUSTFLAGS }--remap-path-prefix=$GITHUB_WORKSPACE=/build/pulse --remap-path-prefix=$CARGO_HOME/registry/src=/cargo/registry" >> "$GITHUB_ENV"
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
       # No system packages are installed: the window libraries (wayland, xkbcommon, X11, vulkan) are loaded
       # with dlopen at run time, and the nix build compiles with none of them as inputs.
@@ -44,6 +50,10 @@ jobs:
           ./"$bin" --version | tee version.txt
           grep -q '^pulse ' version.txt
           ldd "$bin"
+          # No runner directory (home, checkout, cargo registry) may remain in the binary.
+          leaks="$(strings -n 6 "$bin" | grep -c -F -e "$HOME" -e "$GITHUB_WORKSPACE" || true)"
+          echo "strings naming the runner home or checkout: $leaks"
+          [ "$leaks" = 0 ]
           # The newest glibc symbol version the binary asks for must not exceed the 22.04 baseline.
           newest="$(objdump -T "$bin" | grep -o 'GLIBC_[0-9.]*' | sort -V | tail -1 | sed 's/^GLIBC_//')" || true
           echo "newest glibc symbol version: ${newest:-none}"
