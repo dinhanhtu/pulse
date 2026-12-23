@@ -25,7 +25,12 @@ pub fn format(snap: &Snapshot) -> String {
             rate(d.write_bps)
         );
     }
-    if let Some(n) = snap.nets.iter().find(|n| n.up).or_else(|| snap.nets.first()) {
+    if let Some(n) = snap
+        .nets
+        .iter()
+        .find(|n| n.up)
+        .or_else(|| snap.nets.first())
+    {
         let _ = writeln!(
             out,
             "Network ({}): down {}  up {}",

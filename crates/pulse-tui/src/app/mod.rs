@@ -26,7 +26,7 @@ use crate::cards::card_height;
 use crate::graphics::detect::{TermIo, detect};
 use crate::graphics::{Env, ImageSink, NoGraphics, Reason, TerminalCaps};
 use crate::input::translate;
-use crate::layout::plan;
+use crate::layout::{plan, plan_wide_tail};
 use crate::term::Guard;
 use crate::ui::Ui;
 use crate::{Config, Error};
@@ -116,12 +116,21 @@ fn session(cfg: &Config, guard: &Guard, caps: TerminalCaps) -> Result<u64, Error
             new_scan = false;
             let (cols, rows) = screen.size()?;
             let heights: Vec<u16> = models.iter().map(card_height).collect();
-            let lay = plan(
-                cols,
-                rows,
-                &heights,
-                want(&ui, &models, screen.layout.first),
-            );
+            let lay = if models.last().is_some_and(|m| m.id == CardId::Why) {
+                plan_wide_tail(
+                    cols,
+                    rows,
+                    &heights,
+                    want(&ui, &models, screen.layout.first),
+                )
+            } else {
+                plan(
+                    cols,
+                    rows,
+                    &heights,
+                    want(&ui, &models, screen.layout.first),
+                )
+            };
             let theme = ui.fold.theme != screen.theme;
             if rebuild_needed(&screen.layout, &lay, theme, resized) {
                 screen.rebuild(lay, ui.fold.theme)?;

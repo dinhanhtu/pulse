@@ -2,6 +2,7 @@
 //! Never initializes a UI toolkit, never reads or writes `ui.toml`, and works in pipes.
 
 mod json;
+mod json_writer;
 mod text;
 
 use std::thread;
@@ -43,9 +44,11 @@ pub fn run(args: &Args, opts: &Options) -> Exit {
         why_slow: !args.no_why,
         ..VisibleSet::default()
     });
-    let total = args
-        .samples
-        .unwrap_or(if args.no_why { 1 } else { cfg.process_every() + 1 });
+    let total = args.samples.unwrap_or(if args.no_why {
+        1
+    } else {
+        cfg.process_every() + 1
+    });
     let snap = sample_n(&mut sampler, total, opts.interval);
     let out = if args.json {
         json::format(&snap)

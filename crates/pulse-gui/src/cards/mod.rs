@@ -86,8 +86,20 @@ impl CardPainter {
         let avail = ui.available_width();
         let cols = columns(avail);
         let w = column_width(avail, cols);
+        let (grid, wide) = match models.split_last() {
+            Some((last, rest)) if last.id == CardId::Why => (rest, Some(last)),
+            _ => (models, None),
+        };
         let mut clicked = None;
-        for row in models.chunks(cols) {
+        for row in grid
+            .chunks(cols)
+            .chain(wide.into_iter().map(std::slice::from_ref))
+        {
+            let row_w = if row.len() == 1 && row[0].id == CardId::Why {
+                avail
+            } else {
+                w
+            };
             let mut heights = [0.0_f32; MAX_COLUMNS];
             let mut open = [0.0_f32; MAX_COLUMNS];
             for (i, m) in row.iter().enumerate() {
@@ -102,8 +114,8 @@ impl CardPainter {
             let h = heights.iter().copied().fold(0.0, f32::max);
             let (strip, _) = ui.allocate_exact_size(egui::vec2(avail, h), Sense::hover());
             for (i, m) in row.iter().enumerate() {
-                let min = Pos2::new(strip.left() + i as f32 * (w + GAP), strip.top());
-                let card = Rect::from_min_size(min, egui::vec2(w, heights[i]));
+                let min = Pos2::new(strip.left() + i as f32 * (row_w + GAP), strip.top());
+                let card = Rect::from_min_size(min, egui::vec2(row_w, heights[i]));
                 let resp = ui.interact(card, ui.make_persistent_id(("card", m.id)), Sense::CLICK);
                 if resp.clicked() {
                     clicked = Some(m.id);

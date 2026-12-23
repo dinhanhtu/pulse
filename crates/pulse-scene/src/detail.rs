@@ -110,3 +110,43 @@ pub(crate) fn temperature(s: &Snapshot, h: &History) -> Vec<DetailRow> {
         })
         .collect()
 }
+
+pub(crate) fn battery(s: &Snapshot, h: &History) -> Vec<DetailRow> {
+    let Some(b) = s.battery.as_ref() else {
+        return Vec::new();
+    };
+    let mut rows = vec![
+        row(
+            "Charge",
+            percent(b.pct),
+            percent_chart(h, SeriesId::BatteryPct),
+        ),
+        row(
+            "State",
+            if b.charging { "Charging" } else { "On battery" }.to_owned(),
+            None,
+        ),
+    ];
+    if let Some(w) = b.watts {
+        rows.push(row("Power", format!("{w:.1} W"), None));
+    }
+    if let Some(m) = b.eta_min {
+        rows.push(row(
+            "Remaining",
+            format!("{}h {:02}m", m / 60, m % 60),
+            None,
+        ));
+    }
+    rows
+}
+
+pub(crate) fn gpu(s: &Snapshot, h: &History) -> Vec<DetailRow> {
+    let Some(g) = s.gpu.as_ref() else {
+        return Vec::new();
+    };
+    vec![row(
+        "Utilisation",
+        percent(g.util_pct),
+        percent_chart(h, SeriesId::GpuUtil),
+    )]
+}

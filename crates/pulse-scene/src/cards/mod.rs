@@ -13,6 +13,8 @@ mod sensors;
 #[cfg(test)]
 mod tests;
 #[cfg(test)]
+mod tests_sensors;
+#[cfg(test)]
 mod tests_why;
 mod why;
 
@@ -33,8 +35,10 @@ pub fn cards(snap: &Snapshot, hist: &History, fold: &FoldState) -> Vec<CardModel
                 CardId::Disk => detail::disk(snap, hist),
                 CardId::Network => detail::network(snap, hist),
                 CardId::Temperature => detail::temperature(snap, hist),
+                CardId::Battery => detail::battery(snap, hist),
+                CardId::Gpu => detail::gpu(snap, hist),
                 CardId::Why => why::rows(snap),
-                _ => Vec::new(),
+                CardId::Processes => Vec::new(),
             };
         }
     }
