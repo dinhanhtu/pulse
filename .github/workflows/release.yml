@@ -17,8 +17,28 @@ permissions:
   contents: read
 
 jobs:
+  version:
+    # A pushed tag must carry the crate version, or the archives would report a different version than their
+    # name says. A pre-release suffix is allowed (v0.1.0-rc1 for crate 0.1.0). Dispatch runs skip the check.
+    name: tag matches crate version
+    runs-on: ubuntu-22.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: compare
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          crate="$(sed -n '/^\[workspace.package\]/,/^\[/s/^version *= *"\(.*\)"/\1/p' Cargo.toml)"
+          tag="${GITHUB_REF_NAME#v}"
+          if [ -z "$crate" ] || [ "${tag%%-*}" != "$crate" ]; then
+            echo "::error::tag $GITHUB_REF_NAME does not match the crate version ${crate:-(not found in Cargo.toml)}"
+            exit 1
+          fi
+          echo "tag $GITHUB_REF_NAME matches crate version $crate"
+
   build:
     name: build ${{ matrix.arch }}
+    needs: version
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 90
     strategy:

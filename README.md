@@ -89,8 +89,9 @@ needs none of them, only a terminal with kitty or sixel graphics. `nix run githu
 route. `SHA256SUMS` is the only integrity check the releases carry; there are no signatures.
 
 Maintainers: `.github/workflows/release.yml` builds and publishes on a pushed `v*` tag. A tag with a hyphen
-(`v0.1.0-rc1`) is marked as a pre-release. A manual run builds the archives as workflow artifacts and creates no
-release.
+(`v0.1.0-rc1`) is marked as a pre-release. The tag must match the crate version in `Cargo.toml` (`v0.1.0` or
+`v0.1.0-rc1` for 0.1.0); the workflow fails before building otherwise. A manual run builds the archives as
+workflow artifacts and creates no release.
 
 ## Why slow?
 
