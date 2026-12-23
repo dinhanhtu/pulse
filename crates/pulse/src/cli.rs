@@ -51,6 +51,8 @@ enum Sub {
         #[arg(long, value_enum)]
         graphics: Option<Graphics>,
     },
+    /// Sample once and print current readings and "Why slow?" findings
+    Status(crate::status::Args),
     /// Ask a local model you installed to explain what is slowing this PC
     #[cfg(feature = "explain")]
     Explain(crate::explain::Args),
@@ -92,6 +94,7 @@ pub enum Mode {
     Tui {
         graphics: Option<Graphics>,
     },
+    Status(crate::status::Args),
     #[cfg(feature = "explain")]
     Explain(crate::explain::Args),
 }
@@ -130,6 +133,7 @@ where
     let mode = match cli.mode {
         None => Mode::Window,
         Some(Sub::Tui { graphics }) => Mode::Tui { graphics },
+        Some(Sub::Status(args)) => Mode::Status(args),
         #[cfg(feature = "explain")]
         Some(Sub::Explain(args)) => Mode::Explain(args),
         #[cfg(not(feature = "explain"))]

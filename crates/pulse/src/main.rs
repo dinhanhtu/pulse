@@ -6,6 +6,7 @@ mod exit;
 #[cfg(feature = "explain")]
 mod explain;
 mod session;
+mod status;
 mod tui;
 mod window;
 
@@ -29,6 +30,9 @@ fn run() -> Exit {
     if let Mode::Explain(args) = &mode {
         return explain::run(args);
     }
+    if let Mode::Status(args) = &mode {
+        return status::run(args, &opts);
+    }
     // Checked before anything is read or drawn, so a pipe never receives an escape sequence.
     if matches!(mode, Mode::Tui { .. }) && !std::io::stdout().is_terminal() {
         eprintln!("pulse tui needs a terminal: stdout is not a tty (use `pulse` for the window)");
@@ -49,6 +53,7 @@ fn run() -> Exit {
     match mode {
         Mode::Window => window::run(&opts, fold, store),
         Mode::Tui { graphics } => tui::run(&opts, fold, store, graphics),
+        Mode::Status(_) => unreachable!("returned before any state is read"),
         #[cfg(feature = "explain")]
         Mode::Explain(_) => unreachable!("returned before any state is read"),
     }

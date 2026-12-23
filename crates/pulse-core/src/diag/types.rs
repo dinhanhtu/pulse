@@ -43,6 +43,8 @@ pub struct IrqSource {
 
 #[derive(Debug, Clone, PartialEq, Default)]
 pub struct IrqCounters {
+    /// Logical CPU count from `/proc/interrupts` header (0 treated as 1 by rules).
+    pub cpus: u32,
     pub total: u64,
     /// The busiest sources only (at most `MAX_IRQ_SOURCES`), by count.
     pub sources: Vec<IrqSource>,

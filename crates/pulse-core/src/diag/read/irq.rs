@@ -9,8 +9,10 @@ use crate::diag::types::{IrqCounters, IrqSource};
 /// Bound on what is kept per read: a many-core machine lists hundreds of vectors.
 pub const MAX_SOURCES: usize = 64;
 
+type IrqRow<'a> = (&'a str, u64, &'a str);
+
 /// One table row: `(name, per-cpu counts summed, text after the counts)`.
-fn rows(text: &str) -> Option<Vec<(&str, u64, &str)>> {
+fn rows(text: &str) -> Option<(u32, Vec<IrqRow<'_>>)> {
     let mut lines = text.lines();
     let cpus = lines
         .next()?
@@ -40,13 +42,14 @@ fn rows(text: &str) -> Option<Vec<(&str, u64, &str)>> {
             .unwrap_or("");
         out.push((name.trim(), sum, tail.trim()));
     }
-    Some(out)
+    Some((cpus as u32, out))
 }
 
 pub fn parse(interrupts: &str, softirqs: &str) -> Option<IrqCounters> {
     let mut total = 0;
     let mut sources = Vec::new();
-    for (name, count, tail) in rows(interrupts)? {
+    let (cpus, irq_rows) = rows(interrupts)?;
+    for (name, count, tail) in irq_rows {
         total += count;
         // Numbered vectors are named by their device (last column); NMI, LOC and the like by themselves.
         let label = if name.chars().all(|c| c.is_ascii_digit()) {
@@ -63,9 +66,10 @@ pub fn parse(interrupts: &str, softirqs: &str) -> Option<IrqCounters> {
     sources.truncate(MAX_SOURCES);
     // Softirqs are optional input: without them the two softirq rules simply see zero counts,
     // which the caller treats as unavailable by passing an empty string.
-    let soft = rows(softirqs).unwrap_or_default();
+    let soft = rows(softirqs).map(|(_, r)| r).unwrap_or_default();
     let of = |n: &str| soft.iter().find(|r| r.0 == n).map_or(0, |r| r.1);
     Some(IrqCounters {
+        cpus,
         total,
         sources,
         net_rx: of("NET_RX"),

@@ -24,8 +24,14 @@ pub const THROTTLE_CRIT_MS_PER_10S: f32 = 1000.0;
 /// The "held back" finding applies only while the CPU is at least this busy.
 pub const BUSY_PCT: f32 = 70.0;
 pub const IRQ_SOURCE_PER_S: f32 = 20_000.0;
+/// Per-core floor for host-summed per-CPU rows (`LOC`, `RES`, `CAL`, `TLB`), so a healthy
+/// 16-core host at ~1.2k `LOC`/core/s (~20k total) does not trip a flat single-source limit.
+pub const IRQ_PER_CPU_SOURCE_PER_S: f32 = 5_000.0;
 pub const IRQ_TOTAL_PER_S: f32 = 50_000.0;
+pub const IRQ_TOTAL_PER_CPU_PER_S: f32 = 15_000.0;
 pub const SOFTIRQ_PER_S: f32 = 20_000.0;
+/// `TIMER` softirq ticks on every core; keep `SOFTIRQ_PER_S` as the floor on small hosts.
+pub const SOFTIRQ_TIMER_PER_CPU_PER_S: f32 = 5_000.0;
 pub const GPU_BUSY_PCT: f32 = 95.0;
 /// Clock share of the maximum at which an i915 or xe GPU is called "at its top clock".
 pub const GPU_CLOCK_SHARE: f32 = 0.95;

@@ -1,0 +1,94 @@
+use std::sync::Arc;
+use std::time::Duration;
+
+use pulse_core::diag::{CalmFacts, Diagnosis, Evidence, Finding, FindingKind, Severity};
+use pulse_core::snapshot::{BatterySample, CoreSample, CpuSample, MemSample, Snapshot};
+
+fn sample_snapshot() -> Snapshot {
+    Snapshot {
+        seq: 2,
+        dt: Duration::from_secs(1),
+        cpu: CpuSample {
+            total_pct: 42.5,
+            per_core: vec![CoreSample {
+                pct: 42.5,
+                freq_khz: Some(2_400_000),
+            }],
+            fresh: true,
+        },
+        mem: MemSample {
+            total: 16 * 1024 * 1024 * 1024,
+            used: 8 * 1024 * 1024 * 1024,
+            available: 8 * 1024 * 1024 * 1024,
+            ..Default::default()
+        },
+        battery: Some(BatterySample {
+            pct: 80.0,
+            charging: false,
+            watts: Some(9.5),
+            eta_min: Some(120),
+        }),
+        diag: Some(Arc::new(Diagnosis {
+            ready: true,
+            samples: 2,
+            calm: Some(CalmFacts {
+                cpu_some10: 1.0,
+                memory_some10: 0.0,
+                io_some10: 0.5,
+            }),
+            ..Default::default()
+        })),
+        ..Default::default()
+    }
+}
+
+#[test]
+fn json_output_has_schema_and_handles_absent_and_escaped_fields() {
+    let mut snap = sample_snapshot();
+    snap.temps.push(pulse_core::snapshot::TempSample {
+        label: "a\"b\\c\n".into(),
+        celsius: 55.0,
+    });
+    let out = super::json::format(&snap);
+    assert!(out.starts_with('{') && out.ends_with('}'));
+    assert!(out.contains("\"schema_version\":1"));
+    assert!(out.contains("\"total_pct\":42.50"));
+    assert!(out.contains("\"gpu\":null"));
+    assert!(out.contains("\"label\":\"a\\\"b\\\\c\\n\""));
+    assert!(out.contains("\"why_slow\":{\"ready\":true"));
+}
+
+#[test]
+fn json_turns_non_finite_numbers_into_null() {
+    let mut snap = sample_snapshot();
+    snap.cpu.total_pct = f32::NAN;
+    let out = super::json::format(&snap);
+    assert!(out.contains("\"total_pct\":null"));
+}
+
+#[test]
+fn text_output_reuses_why_model_wording() {
+    let mut snap = sample_snapshot();
+    snap.diag = Some(Arc::new(Diagnosis {
+        ready: true,
+        samples: 3,
+        findings: vec![Finding {
+            kind: FindingKind::CpuPressure,
+            severity: Severity::Warning,
+            evidence: vec![Evidence::Psi {
+                some10: 35.0,
+                full10: Some(0.0),
+            }],
+            unit: None,
+            process: None,
+            raised_at_sample: 1,
+        }],
+        ..Default::default()
+    }));
+    let out = super::text::format(&snap);
+    assert!(out.contains("CPU: 42% (1 cores)"));
+    assert!(out.contains("Memory: 8.0 GiB / 16.0 GiB"));
+    assert!(out.contains("Battery: 80% (on battery)"));
+    assert!(out.contains("Why slow?: Slow: CPU"));
+    assert!(out.contains("[Slow] CPU:"));
+}
