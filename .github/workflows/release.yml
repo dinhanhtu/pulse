@@ -1,0 +1,106 @@
+name: release
+
+# Builds the downloadable Linux archives and attaches them to a GitHub release when a tag `v*` is pushed.
+# Release assets come from plain `cargo build --release` runs, not from nix: a nix-built binary carries a
+# /nix/store interpreter and rpath and needs the newest glibc, so it does not run on other machines. Linux
+# only (x86_64 and aarch64), as the spec says; the default features (window and terminal) and no `explain`.
+# The runners are Ubuntu 22.04, so the binaries need glibc 2.35 or newer; the build job fails if they need more.
+# `workflow_dispatch` builds and uploads the archives as workflow artifacts but never creates a release.
+# nix.yml stays the workflow that fills the Cachix cache; the two do not depend on each other.
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: build ${{ matrix.arch }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { arch: x86_64, runner: ubuntu-22.04 }
+          - { arch: aarch64, runner: ubuntu-22.04-arm }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # `stable` satisfies the workspace rust-version (1.88); cargo refuses to build with an older compiler.
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # v1
+        with:
+          toolchain: stable
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      # No system packages are installed: the window libraries (wayland, xkbcommon, X11, vulkan) are loaded
+      # with dlopen at run time, and the nix build compiles with none of them as inputs.
+      - name: build
+        run: cargo build --release --locked -p pulse
+      - name: smoke test
+        run: |
+          bin=target/release/pulse
+          ./"$bin" --version | tee version.txt
+          grep -q '^pulse ' version.txt
+          ldd "$bin"
+          # The newest glibc symbol version the binary asks for must not exceed the 22.04 baseline.
+          newest="$(objdump -T "$bin" | grep -o 'GLIBC_[0-9.]*' | sort -V | tail -1 | sed 's/^GLIBC_//')" || true
+          echo "newest glibc symbol version: ${newest:-none}"
+          [ -n "$newest" ]
+          [ "$(printf '%s\n' 2.35 "$newest" | sort -V | tail -1)" = 2.35 ] || {
+            echo "::error::the binary needs glibc $newest, more than the 2.35 baseline"
+            exit 1
+          }
+      - name: package
+        env:
+          ARCH: ${{ matrix.arch }}
+        run: |
+          if [ "$GITHUB_REF_TYPE" = tag ]; then ver="${GITHUB_REF_NAME//\//-}"; else ver="$(git rev-parse --short=7 HEAD)"; fi
+          name="pulse-${ver}-${ARCH}-linux"
+          mkdir -p "dist/$name"
+          cp target/release/pulse LICENSE README.md "dist/$name/"
+          tar -C dist -czf "dist/$name.tar.gz" "$name"
+          # Relative file name, so `sha256sum -c` works next to the archive.
+          (cd dist && sha256sum "$name.tar.gz" > "$name.tar.gz.sha256")
+          cat "dist/$name.tar.gz.sha256"
+          tar -tzvf "dist/$name.tar.gz"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: pulse-linux-${{ matrix.arch }}
+          path: |
+            dist/*.tar.gz
+            dist/*.tar.gz.sha256
+          if-no-files-found: error
+          retention-days: 14
+
+  release:
+    # Only a pushed tag publishes. Dispatch runs stop after the build job, and nothing here runs on pull requests.
+    name: publish release
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-22.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          path: dist
+          merge-multiple: true
+      - name: checksums
+        working-directory: dist
+        run: |
+          cat ./*.tar.gz.sha256 > SHA256SUMS
+          rm ./*.tar.gz.sha256
+          sha256sum -c SHA256SUMS
+          ls -l
+      - uses: softprops/action-gh-release@b8fc24e13ab96efed5a0dd7ec0e96411a26065e3 # v3.1.0
+        with:
+          files: |
+            dist/*.tar.gz
+            dist/SHA256SUMS
+          fail_on_unmatched_files: true
+          generate_release_notes: true
+          # v0.1.0-rc1 and the like are marked as pre-releases.
+          prerelease: ${{ contains(github.ref_name, '-') }}

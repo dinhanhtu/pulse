@@ -70,6 +70,27 @@ manual runs, and pushes them only when the repository secret `CACHIX_AUTH_TOKEN`
 Secrets and variables > Actions). A push that Cachix refuses fails the build job. Pull requests build without
 pushing and without secrets.
 
+## Download a release
+
+Each version tag (`v*`) gets a page on [Releases](https://github.com/dinhanhtu/pulse/releases) with one
+archive per CPU: `pulse-<tag>-x86_64-linux.tar.gz` and `pulse-<tag>-aarch64-linux.tar.gz`, plus `SHA256SUMS`.
+They are plain `cargo build --release` builds of the default features (window and terminal, no `explain`) made
+on Ubuntu 22.04, so they need glibc 2.35 or newer. Linux is the only supported system; macOS and Windows are not.
+
+```
+sha256sum -c --ignore-missing SHA256SUMS     # run next to the downloaded archive
+tar -xzf pulse-<tag>-x86_64-linux.tar.gz
+./pulse-<tag>-x86_64-linux/pulse             # window; `pulse tui` for the terminal
+```
+
+The window needs a Vulkan driver and Wayland or X11 (with libxkbcommon), which it loads at run time. `pulse tui`
+needs none of them, only a terminal with kitty or sixel graphics. `nix run github:dinhanhtu/pulse` is the other
+route. `SHA256SUMS` is the only integrity check the releases carry; there are no signatures.
+
+Maintainers: `.github/workflows/release.yml` builds and publishes on a pushed `v*` tag. A tag with a hyphen
+(`v0.1.0-rc1`) is marked as a pre-release. A manual run builds the archives as workflow artifacts and creates no
+release.
+
 ## Why slow?
 
 The seventh card, **Why slow?**, is folded by default. Folded it costs nothing: the sampler reads none of
@@ -315,6 +336,7 @@ no real display at another rate was run.
 - The Why card in a real session under a real slow-down (QA-015), and the choice of its thresholds.
 - `pulse explain` with a model other than the one smoke run (ollama, `qwen2.5-coder:3b`, CPU), and any
   `llama.cpp` build but 1.0.0; CPU against Vulkan was not compared.
+- The release workflow (`.github/workflows/release.yml`) has **not run yet**: the build on Ubuntu 22.04 (x86_64 and aarch64), the glibc 2.35 check and the release upload are untested until the first tag is pushed.
 - The nix package was **not rebuilt after the explain work** on the author's machine: `nix build .#pulse`, `.#pulse-tui` and the new `.#pulse-explain` (flake.nix) were not built there. CI (`.github/workflows/nix.yml`) now builds `.#pulse` and `.#pulse-explain` and runs the test suite from the dev shell (including `ct007.rs`, which calls `cargo tree --offline`); the first CI run is the verification and has **not run yet**. The packages no longer run the tests in the nix sandbox.
 
 ## Repository
